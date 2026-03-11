@@ -1,0 +1,22 @@
+package com.examshorts.app.domain.model
+
+enum class Difficulty { EASY, MEDIUM, HARD }
+
+data class QuestionOption(
+    val id: Long,
+    val text: String,
+    val isCorrect: Boolean,
+)
+
+data class Question(
+    val questionId: Long,
+    val text: String,
+    val imageUrl: String?,
+    val solvingTimeSec: Int,
+    val difficulty: Difficulty,
+    val explanation: String,
+    val options: List<QuestionOption>,
+)
+
+enum class Reaction { LIKE, DISLIKE }
+
