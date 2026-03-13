@@ -8,7 +8,7 @@ plugins {
 }
 
 android {
-    namespace = "com.examshorts.app"
+    namespace = "com.examshorts.android"
     compileSdk {
         version = release(36)
     }
@@ -92,6 +92,8 @@ dependencies {
     implementation(libs.androidx.paging.runtime)
     implementation(libs.androidx.paging.compose)
     implementation(libs.coil.compose)
+    implementation(libs.dataResult)
+    implementation("com.github.alterok:LogUtils:2.3.5")
 
     // Room (kept for later caching/offline)
     implementation(libs.androidx.room.runtime)

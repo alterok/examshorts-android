@@ -1,4 +1,4 @@
-package com.examshorts.app
+package com.examshorts.android
 
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.ext.junit.runners.AndroidJUnit4

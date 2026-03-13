@@ -1,0 +1,23 @@
+package com.examshorts.android.data.local.entity
+
+import androidx.room.ColumnInfo
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+import com.examshorts.android.domain.model.Difficulty
+
+@Entity("questions")
+data class QuestionEntity(
+    @PrimaryKey
+    @ColumnInfo("id")
+    val id: Long,
+    @ColumnInfo("text")
+    val text: String,
+    @ColumnInfo("explanation")
+    val explanation: String,
+    @ColumnInfo("imageUrl")
+    val imageUrl: String?,
+    @ColumnInfo("solvingTimeSec")
+    val solvingTimeSec: Int,
+    @ColumnInfo(name = "difficulty")
+    val difficulty: Difficulty
+)

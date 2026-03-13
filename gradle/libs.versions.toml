@@ -8,6 +8,7 @@ espressoCore = "3.7.0"
 appcompat = "1.7.1"
 material = "1.13.0"
 playServicesAuth = "21.5.1"
+dataResult = "2.2.1"
 
 # Compose / AndroidX
 composeBom = "2025.06.01"
@@ -48,6 +49,7 @@ androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-co
 androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
 material = { group = "com.google.android.material", name = "material", version.ref = "material" }
 play-services-auth = { module = "com.google.android.gms:play-services-auth", version.ref = "playServicesAuth" }
+dataResult = {group = "com.github.alterok", name = "Kotlin-DataResult", version.ref = "dataResult"}
 
 # Compose (BOM-managed)
 androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }

@@ -1,4 +1,4 @@
-package com.examshorts.app
+package com.examshorts.android
 
 import org.junit.Test
 
