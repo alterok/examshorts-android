@@ -3,6 +3,7 @@ package com.examshorts.android.core.network
 import android.util.Log
 import com.examshorts.android.data.remote.api.AuthApi
 import com.examshorts.android.data.remote.dto.AuthRefreshRequestDto
+import com.examshorts.android.domain.model.AuthSession
 import kotlinx.coroutines.runBlocking
 import okhttp3.Authenticator
 import okhttp3.Request

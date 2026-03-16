@@ -1,9 +1,12 @@
 package com.examshorts.android.core.network
 
 import android.content.SharedPreferences
+import com.examshorts.android.domain.model.AuthSession
+import com.examshorts.android.domain.model.User
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.time.Instant
+import androidx.core.content.edit
 
 class EncryptedPrefsTokenStorage(
     private val prefs: SharedPreferences,
@@ -17,11 +20,11 @@ class EncryptedPrefsTokenStorage(
 
     override fun writeSession(session: AuthSession) {
         val stored = StoredSession.fromDomain(session)
-        prefs.edit().putString(KEY_SESSION, json.encodeToString(stored)).apply()
+        prefs.edit { putString(KEY_SESSION, json.encodeToString(stored)) }
     }
 
     override fun clear() {
-        prefs.edit().remove(KEY_SESSION).apply()
+        prefs.edit { remove(KEY_SESSION) }
     }
 
     @Serializable
@@ -38,7 +41,7 @@ class EncryptedPrefsTokenStorage(
     ) {
         fun toDomain(): AuthSession =
             AuthSession(
-                user = com.examshorts.android.domain.model.User(
+                user = User(
                     userId = userId,
                     name = name,
                     email = email,

@@ -23,7 +23,7 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         // Point this at your backend (emulator: 10.0.2.2)
-        buildConfigField("String", "API_BASE_URL", "\"http://192.168.1.108:8080/\"")
+        buildConfigField("String", "API_BASE_URL", "\"http://192.168.1.101:8080/\"")
     }
 
     buildTypes {
@@ -72,6 +72,8 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.navigation.compose)
+    implementation(libs.androidx.navigation3.runtime)
+    implementation(libs.androidx.navigation3.ui)
 
     // DI
     implementation(libs.hilt.android)
@@ -91,6 +93,7 @@ dependencies {
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.paging.runtime)
     implementation(libs.androidx.paging.compose)
+    implementation("androidx.room:room-paging:2.7.2")
     implementation(libs.coil.compose)
     implementation(libs.dataResult)
     implementation("com.github.alterok:LogUtils:2.3.5")

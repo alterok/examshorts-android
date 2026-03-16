@@ -1,6 +1,10 @@
+@file:OptIn(ExperimentalSerializationApi::class)
+
 package com.examshorts.android.data.remote.dto
 
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonNames
 
 @Serializable
 data class CategoryDto(
@@ -13,6 +17,8 @@ data class CategoryDto(
 @Serializable
 data class CourseDto(
     val id: Long,
+    @JsonNames("categoryId", "category_id")
+    val categoryId: Long? = null,
     val name: String,
     val description: String? = null,
     val displayOrder: Int = 0,
@@ -21,6 +27,8 @@ data class CourseDto(
 @Serializable
 data class SubjectDto(
     val id: Long,
+    @JsonNames("courseId", "course_id")
+    val courseId: Long? = null,
     val name: String,
     val description: String? = null,
     val displayOrder: Int = 0,
@@ -29,8 +37,9 @@ data class SubjectDto(
 @Serializable
 data class TopicDto(
     val id: Long,
+    @JsonNames("subjectId", "subject_id")
+    val subjectId: Long? = null,
     val name: String,
     val description: String? = null,
     val displayOrder: Int = 0,
 )
-

@@ -1,0 +1,24 @@
+package com.examshorts.android.core.di
+
+import com.examshorts.android.data.repository.CatalogRepositoryImpl
+import com.examshorts.android.data.repository.FeedRepositoryImpl
+import com.examshorts.android.domain.repository.CatalogRepository
+import com.examshorts.android.domain.repository.FeedRepository
+import dagger.Binds
+import dagger.Module
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
+
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class RepositoryModule {
+
+    @Binds
+    @Singleton
+    abstract fun bindFeedRepository(impl: FeedRepositoryImpl): FeedRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindCatalogRepository(impl: CatalogRepositoryImpl): CatalogRepository
+}

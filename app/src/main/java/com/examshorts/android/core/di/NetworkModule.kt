@@ -180,7 +180,7 @@ object NetworkModule {
     }
 
 // -------------------------
-// MAIN RETROFIT
+// MAIN RETROFIT (WITH AUTH)
 // -------------------------
 
     @Provides
@@ -200,20 +200,55 @@ object NetworkModule {
     }
 
 // -------------------------
-// APIs
+// PUBLIC OKHTTP (NO AUTH)
+// -------------------------
+
+    @Provides
+    @Singleton
+    @Named("publicOkHttp")
+    fun providePublicOkHttpClient(
+        logging: HttpLoggingInterceptor
+    ): OkHttpClient {
+        return OkHttpClient.Builder()
+            .addInterceptor(logging)
+            .build()
+    }
+
+// -------------------------
+// PUBLIC RETROFIT (NO AUTH)
+// -------------------------
+
+    @Provides
+    @Singleton
+    @Named("publicRetrofit")
+    fun providePublicRetrofit(
+        @Named("publicOkHttp") okHttpClient: OkHttpClient,
+        json: Json
+    ): Retrofit {
+        val contentType = "application/json".toMediaType()
+
+        return Retrofit.Builder()
+            .baseUrl(BuildConfig.API_BASE_URL)
+            .client(okHttpClient)
+            .addConverterFactory(json.asConverterFactory(contentType))
+            .build()
+    }
+
+// -------------------------
+// PUBLIC APIs
 // -------------------------
 
     @Provides
     @Singleton
     fun provideContentApi(
-        retrofit: Retrofit
+        @Named("publicRetrofit") retrofit: Retrofit
     ): ContentApi =
         retrofit.create(ContentApi::class.java)
 
     @Provides
     @Singleton
     fun provideFeedApi(
-        retrofit: Retrofit
+        @Named("publicRetrofit") retrofit: Retrofit
     ): FeedApi =
         retrofit.create(FeedApi::class.java)
 

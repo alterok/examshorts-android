@@ -29,5 +29,8 @@ data class FeedEntity(
     val questionId: Long,
 
     @ColumnInfo(name = "position")
-    val position: Int
+    val position: Int,
+
+    @ColumnInfo(name = "randomPosition")
+    val randomPosition: Int
 )

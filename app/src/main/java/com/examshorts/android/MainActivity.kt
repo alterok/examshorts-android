@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import com.examshorts.android.core.theme.ExamShortsTheme
+import com.examshorts.android.presentation.navigation.AppNavigation
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -15,9 +16,8 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             ExamShortsTheme {
-
+                AppNavigation()
             }
         }
     }
 }
-

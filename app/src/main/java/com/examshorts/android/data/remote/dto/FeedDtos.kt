@@ -1,7 +1,11 @@
+@file:OptIn(ExperimentalSerializationApi::class)
+
 package com.examshorts.android.data.remote.dto
 
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonNames
 
 @Serializable
 data class QuestionDto(
@@ -11,6 +15,8 @@ data class QuestionDto(
     @SerialName("solving_time") val solvingTime: Int = 0,
     val difficulty: String = "EASY",
     val explanation: String,
+    @JsonNames("topicIds", "topic_ids")
+    val topicIds: List<Long> = emptyList(),
     val options: List<QuestionOptionDto>,
 )
 
@@ -20,4 +26,3 @@ data class QuestionOptionDto(
     val text: String,
     val isCorrect: Boolean,
 )
-
