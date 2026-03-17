@@ -91,15 +91,6 @@ fun List<QuestionDto>.toOptionEntities(): List<QuestionOptionEntity> =
         }
     }
 
-fun List<QuestionDto>.toFeedEntities(): List<FeedEntity> =
-    mapIndexed { index, item ->
-        FeedEntity(
-            questionId = item.questionId,
-            position = index,
-            randomPosition = index
-        )
-    }
-
 fun List<QuestionDto>.toTopicCrossRefs(): List<TopicQuestionCrossRef> =
     flatMap { question ->
         question.topicIds.distinct().map { topicId ->

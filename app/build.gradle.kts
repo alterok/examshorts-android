@@ -23,7 +23,7 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         // Point this at your backend (emulator: 10.0.2.2)
-        buildConfigField("String", "API_BASE_URL", "\"http://192.168.1.101:8080/\"")
+        buildConfigField("String", "API_BASE_URL", "\"http://192.168.1.104:8080/\"")
     }
 
     buildTypes {

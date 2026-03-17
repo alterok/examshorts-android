@@ -6,6 +6,7 @@ import androidx.paging.LoadType
 import androidx.paging.PagingState
 import androidx.paging.RemoteMediator
 import androidx.room.withTransaction
+import coil.util.CoilUtils.result
 import com.alterok.logutils.ktx.logI
 import com.examshorts.android.data.local.database.AppDatabase
 import com.examshorts.android.data.local.entity.FeedEntity
@@ -14,6 +15,10 @@ import com.examshorts.android.data.mapper.toOptionEntities
 import com.examshorts.android.data.mapper.toQuestionEntities
 import com.examshorts.android.data.mapper.toTopicCrossRefs
 import com.examshorts.android.data.remote.api.FeedApi
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+import kotlin.random.Random
 
 private const val TAG = "FeedRemoteMediator"
 
@@ -28,11 +33,25 @@ class FeedRemoteMediator(
         loadType: LoadType,
         state: PagingState<Int, FeedQuestionWithOptions>
     ): MediatorResult {
+        Log.i(TAG, "loadType:$loadType")
+
+
         val page = when (loadType) {
-            LoadType.REFRESH -> 0
-            LoadType.APPEND -> return MediatorResult.Success(false)
+            LoadType.REFRESH -> {
+                delay(500)
+                0
+            }
+
+            LoadType.APPEND -> {
+                val lastItem = withContext(Dispatchers.IO){ database.feedDao().getLastPositionItem()}
+                    ?: return MediatorResult.Success(endOfPaginationReached = true)
+
+                (lastItem.feed.position / state.config.pageSize) + 1
+            }
+
             LoadType.PREPEND -> return MediatorResult.Success(true)
         }
+        Log.i(TAG, "fetching...:page=$page")
 
         return try {
 
@@ -41,8 +60,6 @@ class FeedRemoteMediator(
                 page = page,
                 size = state.config.pageSize
             )
-
-            Log.i(TAG, "loadType:$loadType fetching...$page")
 
             val response = result.content
 
@@ -55,11 +72,16 @@ class FeedRemoteMediator(
                 questionDao.clearTopicQuestionRefs()
                 questionDao.insertTopicQuestionRefs(response.toTopicCrossRefs())
 
+                val startIndex = result.getElementIndexRange().first
+                val endIndex = result.getElementIndexRange().second
+
+                val randomIndices = (startIndex..endIndex).shuffled()
+
                 val entities = response.mapIndexed { index, item ->
                     FeedEntity(
                         questionId = item.questionId,
                         position = page * state.config.pageSize + index,
-                        randomPosition = page * state.config.pageSize + index
+                        randomPosition = randomIndices[index]
                     )
                 }
 

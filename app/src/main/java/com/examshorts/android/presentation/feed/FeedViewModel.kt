@@ -43,7 +43,7 @@ class FeedViewModel @Inject constructor(
 
         _uiState.update {
             it.copy(
-                filters = filters,
+                selectedFilters = filters,
                 isLoading = false
             )
         }

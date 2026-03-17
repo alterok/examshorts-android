@@ -57,8 +57,23 @@ interface FeedDao {
 
     @Transaction
     @Query("""
+    SELECT * FROM feed
+    ORDER BY position DESC
+    LIMIT 1
+""")
+    fun getLastPositionItem(): FeedQuestionWithOptions?
+
+    @Transaction
+    @Query("""
         SELECT * FROM feed
         ORDER BY position ASC
     """)
     fun pagingSource(): PagingSource<Int, FeedQuestionWithOptions>
+
+    @Transaction
+    @Query("""
+        SELECT * FROM feed
+        ORDER BY randomPosition ASC
+    """)
+    fun randomPagingSource(): PagingSource<Int, FeedQuestionWithOptions>
 }
