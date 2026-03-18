@@ -28,22 +28,19 @@ class ResolveTopicIdsUseCase @Inject constructor(
 
         val result = mutableSetOf<Long>()
 
-        val selectedCategories = selectedFilters.categoryIds ?: emptySet()
-        val selectedCourses = selectedFilters.courseIds ?: emptySet()
-        val selectedSubjects = selectedFilters.subjectIds ?: emptySet()
-        val selectedTopics = selectedFilters.topicIds ?: emptySet()
+        val selectedCategories = selectedFilters.categoryIds
+        val selectedCourses = selectedFilters.courseIds
+        val selectedSubjects = selectedFilters.subjectIds
+        val selectedTopics = selectedFilters.topicIds
 
-        // 1️⃣ Direct topics
         result += selectedTopics
 
-        // Subjects that already have topic selections
         val subjectsCoveredByTopics =
             catalog.topics
                 .filter { it.id in selectedTopics }
                 .map { it.subjectId }
                 .toSet()
 
-        // 2️⃣ Subjects → Topics
         val subjectsToExpand =
             selectedSubjects - subjectsCoveredByTopics
 
@@ -51,18 +48,15 @@ class ResolveTopicIdsUseCase @Inject constructor(
             .filter { it.subjectId in subjectsToExpand }
             .map { it.id }
 
-        // Subjects covered by subject selection
         val subjectsCovered =
             subjectsCoveredByTopics + subjectsToExpand
 
-        // Courses already covered by subjects
         val coursesCovered =
             catalog.subjects
                 .filter { it.id in subjectsCovered }
                 .map { it.courseId }
                 .toSet()
 
-        // 3️⃣ Courses → Subjects → Topics
         val coursesToExpand =
             selectedCourses - coursesCovered
 
@@ -75,17 +69,14 @@ class ResolveTopicIdsUseCase @Inject constructor(
             .filter { it.subjectId in subjectsFromCourses }
             .map { it.id }
 
-        // Courses covered
         val allCoursesCovered = coursesCovered + coursesToExpand
 
-        // Categories already covered
         val categoriesCovered =
             catalog.courses
                 .filter { it.id in allCoursesCovered }
                 .map { it.categoryId }
                 .toSet()
 
-        // 4️⃣ Categories → Courses → Subjects → Topics
         val categoriesToExpand =
             selectedCategories - categoriesCovered
 

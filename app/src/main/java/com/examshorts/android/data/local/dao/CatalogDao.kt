@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Upsert
 import com.examshorts.android.data.local.entity.CategoryEntity
 import com.examshorts.android.data.local.entity.CourseEntity
 import com.examshorts.android.data.local.entity.SubjectEntity
@@ -24,16 +25,16 @@ interface CatalogDao {
     @Query("SELECT * FROM topics ORDER BY displayOrder ASC, name ASC")
     fun observeTopics(): Flow<List<TopicEntity>>
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Upsert
     suspend fun insertCategories(items: List<CategoryEntity>)
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Upsert
     suspend fun insertCourses(items: List<CourseEntity>)
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Upsert
     suspend fun insertSubjects(items: List<SubjectEntity>)
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Upsert
     suspend fun insertTopics(items: List<TopicEntity>)
 
     @Query("DELETE FROM topics")

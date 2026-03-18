@@ -16,6 +16,7 @@ data class Question(
     val difficulty: Difficulty,
     val explanation: String,
     val options: List<QuestionOption>,
+    val topics: List<Topic>
 )
 
 enum class Reaction { LIKE, DISLIKE }

@@ -93,31 +93,12 @@ fun List<QuestionDto>.toOptionEntities(): List<QuestionOptionEntity> =
 
 fun List<QuestionDto>.toTopicCrossRefs(): List<TopicQuestionCrossRef> =
     flatMap { question ->
-        question.topicIds.distinct().map { topicId ->
+        question.topicIds.map { topicId ->
             TopicQuestionCrossRef(
                 topicId = topicId,
                 questionId = question.questionId,
             )
         }
-    }
-
-fun List<QuestionWithOptions>.toDomainQuestions(): List<Question> =
-    map { item ->
-        Question(
-            questionId = item.question.id,
-            text = item.question.text,
-            imageUrl = item.question.imageUrl,
-            solvingTimeSec = item.question.solvingTimeSec,
-            difficulty = item.question.difficulty,
-            explanation = item.question.explanation,
-            options = item.options.map {
-                QuestionOption(
-                    id = it.id,
-                    text = it.text,
-                    isCorrect = it.isCorrect,
-                )
-            },
-        )
     }
 
 fun toCatalogDomain(
@@ -170,6 +151,14 @@ fun toCatalogDomain(
         }
     )
 }
+
+fun TopicEntity.toDomain() = Topic(
+    id = id,
+    subjectId = subjectId,
+    name = name,
+    description = description,
+    displayOrder = displayOrder
+)
 
 private fun String.toDifficulty(): Difficulty =
     runCatching { Difficulty.valueOf(this.trim().uppercase()) }

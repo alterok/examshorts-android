@@ -6,8 +6,6 @@ import androidx.paging.LoadType
 import androidx.paging.PagingState
 import androidx.paging.RemoteMediator
 import androidx.room.withTransaction
-import coil.util.CoilUtils.result
-import com.alterok.logutils.ktx.logI
 import com.examshorts.android.data.local.database.AppDatabase
 import com.examshorts.android.data.local.entity.FeedEntity
 import com.examshorts.android.data.local.entity.FeedQuestionWithOptions
@@ -18,7 +16,6 @@ import com.examshorts.android.data.remote.api.FeedApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
-import kotlin.random.Random
 
 private const val TAG = "FeedRemoteMediator"
 
@@ -69,7 +66,7 @@ class FeedRemoteMediator(
 
                 questionDao.insertQuestions(response.toQuestionEntities())
                 questionDao.insertOptions(response.toOptionEntities())
-                questionDao.clearTopicQuestionRefs()
+
                 questionDao.insertTopicQuestionRefs(response.toTopicCrossRefs())
 
                 val startIndex = result.getElementIndexRange().first

@@ -164,12 +164,11 @@ fun FeedScreenContent(
                     else -> FeedPager(pagingItems = pagingItems)
                 }
 
-                if (pagingItems.loadState.append != LoadState.NotLoading(true))
-                    SwipeHint(
-                        modifier = Modifier
-                            .padding(bottom = 28.dp)
-                            .align(Alignment.BottomCenter)
-                    )
+                SwipeHint(
+                    modifier = Modifier
+                        .padding(bottom = 28.dp)
+                        .align(Alignment.BottomCenter)
+                )
             }
         }
 
@@ -391,7 +390,7 @@ private fun QuizFeedCard(
 
             CardHeader(
                 questionNumber = pageIndex + 1,
-                subject = "General",
+                subject = question.topics.firstOrNull()?.name ?: "General",
                 difficulty = question.difficulty.name,
                 accent = accent,
             )

@@ -6,6 +6,7 @@ import androidx.room.TypeConverters
 import com.examshorts.android.data.local.dao.CatalogDao
 import com.examshorts.android.data.local.dao.FeedDao
 import com.examshorts.android.data.local.dao.QuestionDao
+import com.examshorts.android.data.local.dao.TopicDao
 import com.examshorts.android.data.local.entity.CategoryEntity
 import com.examshorts.android.data.local.entity.CourseEntity
 import com.examshorts.android.data.local.entity.FeedEntity
@@ -33,5 +34,6 @@ import com.examshorts.android.data.local.entity.TopicQuestionCrossRef
 abstract class AppDatabase : RoomDatabase() {
     abstract fun catalogDao(): CatalogDao
     abstract fun questionDao(): QuestionDao
+    abstract fun topicDao(): TopicDao
     abstract fun feedDao(): FeedDao
 }

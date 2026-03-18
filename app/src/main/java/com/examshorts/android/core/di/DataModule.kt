@@ -9,6 +9,7 @@ import androidx.room.Room
 import com.examshorts.android.data.local.dao.CatalogDao
 import com.examshorts.android.data.local.dao.FeedDao
 import com.examshorts.android.data.local.dao.QuestionDao
+import com.examshorts.android.data.local.dao.TopicDao
 import com.examshorts.android.data.local.database.AppDatabase
 import dagger.Module
 import dagger.Provides
@@ -39,6 +40,9 @@ object DataModule {
 
     @Provides
     fun provideQuestionDao(database: AppDatabase): QuestionDao = database.questionDao()
+
+    @Provides
+    fun provideTopicDao(database: AppDatabase): TopicDao = database.topicDao()
 
     @Provides
     fun provideFeedDao(database: AppDatabase): FeedDao = database.feedDao()
