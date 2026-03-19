@@ -35,6 +35,16 @@ interface TopicDao {
         SELECT tq.question_id, t.*
         FROM topic_question tq
         JOIN topics t ON t.id = tq.topic_id
+        WHERE t.id IN (:topicIds)
+        """
+    )
+    fun getAllQuestionTopicsByTopicIds(topicIds: List<Long>): Flow<List<QuestionTopicTuple>>
+
+    @Query(
+        """
+        SELECT tq.question_id, t.*
+        FROM topic_question tq
+        JOIN topics t ON t.id = tq.topic_id
         """
     )
     fun getAllQuestionTopics(): Flow<List<QuestionTopicTuple>>

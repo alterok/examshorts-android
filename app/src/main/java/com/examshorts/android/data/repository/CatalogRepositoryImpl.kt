@@ -58,9 +58,13 @@ class CatalogRepositoryImpl @Inject constructor(
             return@withContext
         }
 
-        val result = contentApi.getCatalog()
+        val result = runCatching { contentApi.getCatalog() }
 
-        val response = result.data ?: return@withContext
+        if (result.isFailure) {
+            return@withContext
+        }
+
+        val response = result.getOrNull()?.data ?: return@withContext
 
         database.withTransaction {
             catalogDao.clearTopics()

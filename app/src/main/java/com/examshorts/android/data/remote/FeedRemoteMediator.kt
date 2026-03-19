@@ -30,7 +30,7 @@ class FeedRemoteMediator(
         loadType: LoadType,
         state: PagingState<Int, FeedQuestionWithOptions>
     ): MediatorResult {
-        Log.i(TAG, "loadType:$loadType")
+        Log.i(TAG, "loadType:$loadType with topicIds = ${topicIds.joinToString(",")}")
 
 
         val page = when (loadType) {

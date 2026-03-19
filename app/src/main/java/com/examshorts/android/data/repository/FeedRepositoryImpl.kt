@@ -4,9 +4,8 @@ import androidx.paging.ExperimentalPagingApi
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
+import androidx.paging.filter
 import androidx.paging.map
-import com.alterok.logutils.ktx.logI
-import com.alterok.logutils.ktx.toLogI
 import com.examshorts.android.data.local.database.AppDatabase
 import com.examshorts.android.data.mapper.toDomain
 import com.examshorts.android.data.remote.FeedRemoteMediator
@@ -22,6 +21,8 @@ import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
 
+private const val TAG = "FeedRepositoryImpl"
+
 @Singleton
 @OptIn(ExperimentalCoroutinesApi::class)
 class FeedRepositoryImpl @Inject constructor(
@@ -29,10 +30,19 @@ class FeedRepositoryImpl @Inject constructor(
     private val database: AppDatabase
 ) : FeedRepository {
 
-    val topics = database.topicDao().getAllQuestionTopics().map { it.groupBy { it.questionId } }.distinctUntilChanged()
+    private val questionTopicDataFlow = database.topicDao().getAllQuestionTopics().distinctUntilChanged()
 
     @OptIn(ExperimentalPagingApi::class)
     override fun observeFeed(topicIds: List<Long>): Flow<PagingData<Question>> {
+
+        val tqFlow = questionTopicDataFlow
+            .map { list ->
+                list
+                    .filter { topicIds.isEmpty() || it.topic.id in topicIds }
+                    .groupBy { it.questionId }
+            }
+            .distinctUntilChanged()
+
         return Pager(
             config = PagingConfig(
                 pageSize = 2,
@@ -47,8 +57,8 @@ class FeedRepositoryImpl @Inject constructor(
             pagingSourceFactory = {
                 database.feedDao().randomPagingSource()
             }
-        ).flow.combine(topics) { pagingData, topics ->
-            pagingData.map { item ->
+        ).flow.combine(tqFlow) { pagingData, tqMap ->
+            pagingData.filter { it.question.id in tqMap.keys }.map { item ->
                 Question(
                     questionId = item.question.id,
                     text = item.question.text,
@@ -63,7 +73,7 @@ class FeedRepositoryImpl @Inject constructor(
                             it.isCorrect
                         )
                     },
-                    topics = (topics[item.question.id] ?: emptyList()).map { it.topic.toDomain() }
+                    topics = (tqMap[item.question.id] ?: emptyList()).map { it.topic.toDomain() }
                 )
             }
         }
