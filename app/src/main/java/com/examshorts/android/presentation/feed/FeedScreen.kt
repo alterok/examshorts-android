@@ -1,5 +1,6 @@
 package com.examshorts.android.presentation.feed
 
+import android.R.attr.label
 import android.content.res.Configuration
 import androidx.compose.animation.animateBounds
 import androidx.compose.animation.animateColorAsState
@@ -245,12 +246,12 @@ private fun FeedTopBar(
         // Refresh pill button
         Box(
             modifier = Modifier
-                .height(36.dp)
+                .height(32.dp)
                 .clip(RoundedCornerShape(20.dp))
                 .background(Color(0xFF1A2236))
                 .border(1.dp, Color(0xFF2A3550), RoundedCornerShape(20.dp))
                 .clickable(onClick = onRefresh)
-                .padding(horizontal = 14.dp, vertical = 8.dp),
+                .padding(horizontal = 12.dp, vertical = 0.dp),
         ) {
             Text(
                 modifier = Modifier.align(Alignment.Center),
@@ -266,7 +267,7 @@ private fun FeedTopBar(
         // Filter icon button
         Box(
             modifier = Modifier
-                .size(36.dp)
+                .size(32.dp)
                 .clip(RoundedCornerShape(12.dp))
                 .background(Color(0xFF1A2236))
                 .border(1.dp, Color(0xFF2A3550), RoundedCornerShape(12.dp))
@@ -310,7 +311,7 @@ private fun FeedPager(pagingItems: LazyPagingItems<Question>) {
             state = pagerState,
             modifier = Modifier.fillMaxSize(),
             pageSpacing = 0.dp,
-            beyondViewportPageCount = 1,
+            beyondViewportPageCount = 5,
         ) { pageIndex ->
             val pageOffset = (
                     (pagerState.currentPage - pageIndex) +
@@ -365,7 +366,7 @@ private fun QuizFeedCard(
                 scaleY = scale
                 this.alpha = alpha
             }
-            .padding(horizontal = 16.dp, vertical = 12.dp)
+            .padding(horizontal = 16.dp, vertical = 16.dp)
             .clip(RoundedCornerShape(28.dp))
             .background(BgCard)
             .border(
@@ -384,18 +385,18 @@ private fun QuizFeedCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(24.dp),
+                .padding(horizontal = 16.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.Top,
         ) {
 
             CardHeader(
                 questionNumber = pageIndex + 1,
-                subject = question.topics.firstOrNull()?.name ?: "General",
+                subject = question.courseName?.plus(" • ${question.subjectName}") ?: "General",
                 difficulty = question.difficulty.name,
                 accent = accent,
             )
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(20.dp))
 
             Text(
                 text = question.text,
@@ -439,11 +440,7 @@ private fun QuizFeedCard(
 
 
             if (isRevealed) {
-                Spacer(
-                    Modifier
-                        .height(24.dp)
-                        .background(Color.Red)
-                )
+                Spacer(Modifier.height(20.dp))
 
                 ExplanationChip(
                     text = question.explanation,
@@ -463,7 +460,7 @@ private fun CardHeader(
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // Question number badge
@@ -483,35 +480,36 @@ private fun CardHeader(
             )
         }
 
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            // Subject tag
-            SubjectTag(label = subject)
 
-            // Difficulty dot
-            if (difficulty != null) {
-                DifficultyBadge(level = difficulty)
-            }
+        // Difficulty
+        if (difficulty != null) {
+            DifficultyBadge(level = difficulty)
         }
+
+        Spacer(Modifier.weight(1f))
+
+        // Subject tag
+        SubjectTag(label = subject)
     }
 }
 
 @Composable
-private fun SubjectTag(label: String) {
+private fun SubjectTag(label: String, modifier: Modifier = Modifier) {
     Box(
-        modifier = Modifier
-            .clip(RoundedCornerShape(20.dp))
-            .background(Color(0xFF1E2D45))
-            .padding(horizontal = 10.dp, vertical = 5.dp),
+        modifier = modifier
+
+            .clip(RoundedCornerShape(10.dp))
+            .background(Color(0xFF1E2D45).copy(0.67f))
+            .padding(horizontal = 12.dp, vertical = 6.dp),
     ) {
         Text(
             text = label.uppercase(),
             color = TextSecondary,
             fontSize = 10.sp,
             fontWeight = FontWeight.Bold,
-            letterSpacing = 1.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+//            letterSpacing = 1.sp,
         )
     }
 }
@@ -521,13 +519,14 @@ private fun DifficultyBadge(level: String) {
     val (color, label) = when (level.lowercase()) {
         "easy" -> AccentMint to "Easy"
         "hard" -> AccentRed to "Hard"
-        else -> AccentAmber to "Medium"
+        else -> AccentAmber to "Med"
     }
     Row(
         modifier = Modifier
-            .clip(RoundedCornerShape(20.dp))
-            .background(color.copy(alpha = 0.12f))
-            .padding(horizontal = 10.dp, vertical = 5.dp),
+            .clip(RoundedCornerShape(10.dp))
+            .background(color.copy(alpha = 0.15f))
+            .border(1.dp, color.copy(alpha = 0.3f), RoundedCornerShape(10.dp))
+            .padding(horizontal = 12.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -535,11 +534,11 @@ private fun DifficultyBadge(level: String) {
             modifier = Modifier
                 .size(6.dp)
                 .clip(CircleShape)
-                .background(color)
+                .background(color.copy(0.85f))
         )
         Text(
-            text = label,
-            color = color,
+            text = label.uppercase(),
+            color = color.copy(0.85f),
             fontSize = 10.sp,
             fontWeight = FontWeight.Bold,
         )
@@ -776,9 +775,6 @@ private fun SwipeHint(modifier: Modifier = Modifier) {
     }
 }
 
-// ─────────────────────────────────────────────────
-// Right side scroll arrows
-// ─────────────────────────────────────────────────
 @Composable
 private fun FeedScrollHints(
     currentPage: Int,
@@ -809,9 +805,6 @@ private fun FeedScrollHints(
     }
 }
 
-// ─────────────────────────────────────────────────
-// Left side progress dots
-// ─────────────────────────────────────────────────
 @Composable
 private fun FeedProgressDots(
     currentPage: Int,
@@ -850,7 +843,7 @@ private fun FeedProgressDots(
 private fun FeedLoadingState() {
     val infiniteTransition = rememberInfiniteTransition(label = "loading")
     val pulse by infiniteTransition.animateFloat(
-        initialValue = 0.4f,
+        initialValue = 0.6f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
             animation = tween(1000, easing = EaseInOut),
@@ -913,7 +906,7 @@ private fun FeedEmptyState() {
                 fontSize = 20.sp,
             )
             Text(
-                text = "Try changing your filters or pull to refresh.",
+                text = "Try changing your filters or refresh.",
                 color = TextSecondary,
                 fontSize = 14.sp,
                 textAlign = TextAlign.Center,

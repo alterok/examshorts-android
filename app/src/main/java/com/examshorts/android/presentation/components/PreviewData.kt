@@ -24,13 +24,18 @@ object PreviewData {
                 QuestionOption(id = 3, text = "Tree", isCorrect = false),
                 QuestionOption(id = 4, text = "Graph", isCorrect = false),
             ),
-            topics = listOf(Topic(
-                id = 123,
-                subjectId = 234,
-                name = "Topic A",
-                description = "Topic A Description",
-                displayOrder = 2
-            ))
+            topics = listOf(
+                Topic(
+                    id = 123,
+                    subjectId = 234,
+                    name = "Topic A",
+                    description = "Topic A Description",
+                    displayOrder = 2
+                )
+            ),
+            subjectName = "C++",
+            categoryName = "College",
+            courseName = "Programming"
         ),
         Question(
             questionId = 102,
@@ -44,7 +49,10 @@ object PreviewData {
                 QuestionOption(id = 6, text = "Java Virtual Machine", isCorrect = true),
                 QuestionOption(id = 7, text = "Joint Variable Memory", isCorrect = false),
             ),
-            topics = emptyList()
+            topics = emptyList(),
+            subjectName = "Java",
+            categoryName = "College",
+            courseName = "Programming"
         ),
     )
 
