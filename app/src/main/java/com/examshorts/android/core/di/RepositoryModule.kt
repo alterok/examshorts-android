@@ -2,9 +2,11 @@ package com.examshorts.android.core.di
 
 import com.examshorts.android.data.repository.CatalogRepositoryImpl
 import com.examshorts.android.data.repository.FeedRepositoryImpl
+import com.examshorts.android.data.repository.FilterRepositoryImpl
 import com.examshorts.android.data.repository.QuestionTopicRepositoryImpl
 import com.examshorts.android.domain.repository.CatalogRepository
 import com.examshorts.android.domain.repository.FeedRepository
+import com.examshorts.android.domain.repository.FilterRepository
 import com.examshorts.android.domain.repository.QuestionTopicRepository
 import dagger.Binds
 import dagger.Module
@@ -27,4 +29,8 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindQuestionTopicRepository(impl: QuestionTopicRepositoryImpl): QuestionTopicRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindFilterRepository(impl: FilterRepositoryImpl): FilterRepository
 }

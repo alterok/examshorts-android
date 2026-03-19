@@ -70,7 +70,7 @@ fun FeedScreen(
     val pagingItems = viewModel.feed.collectAsLazyPagingItems()
 
     LaunchedEffect(filters) {
-        viewModel.setFilters(filters)
+//        viewModel.setFilters(filters)
     }
 
     FeedScreenContent(

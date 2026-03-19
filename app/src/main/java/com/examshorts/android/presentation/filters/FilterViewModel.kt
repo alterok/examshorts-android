@@ -3,27 +3,49 @@ package com.examshorts.android.presentation.filters
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.examshorts.android.domain.model.FeedFilters
-import com.examshorts.android.domain.usecase.ResolveTopicIdsUseCase
 import com.examshorts.android.domain.usecase.GetCatalogUseCase
+import com.examshorts.android.domain.usecase.ObserveFiltersUseCase
+import com.examshorts.android.domain.usecase.SaveFiltersUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
-import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @HiltViewModel
 class FilterViewModel @Inject constructor(
     private val getCatalogUseCase: GetCatalogUseCase,
-    private val resolveTopicIdsUseCase: ResolveTopicIdsUseCase,
-) : ViewModel() {
+    private val observeFiltersUseCase: ObserveFiltersUseCase,
+    private val saveFiltersUseCase: SaveFiltersUseCase,
+
+    ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(FilterUiState())
     val uiState = _uiState.asStateFlow()
 
     init {
         observeCatalog()
+        observeSavedFilters()
         refreshCatalog()
+    }
+
+    private fun observeSavedFilters() {
+        viewModelScope.launch {
+            observeFiltersUseCase().collect { savedFilters ->
+                _uiState.update { current ->
+                    current.copy(
+                        selectedFilters = savedFilters
+                    )
+                }
+            }
+        }
+    }
+
+    fun persistFilters(filters: FeedFilters) {
+        viewModelScope.launch {
+            saveFiltersUseCase(filters)
+        }
     }
 
     fun toggleCategory(id: Long) {
@@ -125,6 +147,7 @@ class FilterViewModel @Inject constructor(
 
     fun clearAll() {
         _uiState.update {
+            persistFilters(FeedFilters.Empty)
             it.copy(
                 selectedFilters = FeedFilters.Empty
             )
@@ -133,8 +156,11 @@ class FilterViewModel @Inject constructor(
 
     fun buildFilters(): FeedFilters {
         val state = _uiState.value
+        persistFilters(state.selectedFilters)
         return state.selectedFilters
     }
+
+
 
     fun clearError() {
         _uiState.update { it.copy(errorMessage = null) }
