@@ -41,7 +41,7 @@ class FeedRepositoryImpl @Inject constructor(
                 database
             ),
             pagingSourceFactory = {
-                database.feedDao().randomPagingSource()
+                database.feedDao().pagingSource()
             }
         ).flow.map{ pagingData ->
             pagingData.map { item ->

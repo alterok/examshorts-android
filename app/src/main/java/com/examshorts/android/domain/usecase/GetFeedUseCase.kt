@@ -3,6 +3,8 @@ package com.examshorts.android.domain.usecase
 import androidx.paging.PagingData
 import androidx.paging.filter
 import androidx.paging.map
+import com.alterok.logutils.ktx.logI
+import com.alterok.logutils.ktx.toLogI
 import com.examshorts.android.domain.model.Question
 import com.examshorts.android.domain.repository.FeedRepository
 import kotlinx.coroutines.flow.Flow
@@ -21,6 +23,8 @@ class GetFeedUseCase @Inject constructor(
             feedRepository.observeFeed(topicIds)
         ) { catalog, qtMap, pagingData ->
 
+            topicIds.toString().toLogI { "FeedUseCase" }
+
             val subjectMap = catalog.subjects.associateBy { it.id }
             val courseMap = catalog.courses.associateBy { it.id }
             val categoryMap = catalog.categories.associateBy { it.id }
@@ -29,7 +33,11 @@ class GetFeedUseCase @Inject constructor(
             val subjectToCourseMap = catalog.subjects.associate { it.id to it.courseId }
             val courseToCategoryMap = catalog.courses.associate { it.id to it.categoryId }
 
-            pagingData.map { q ->
+            pagingData
+                .filter { q ->
+                val qTopics = qtMap[q.questionId] ?: emptyList()
+                qTopics.any { it.id in topicIds }
+            }.map { q ->
 
                 val qTopics = qtMap[q.questionId] ?: emptyList()
 
