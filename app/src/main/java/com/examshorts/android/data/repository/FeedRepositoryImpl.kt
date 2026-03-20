@@ -6,6 +6,7 @@ import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import androidx.paging.map
 import com.examshorts.android.data.local.database.AppDatabase
+import com.examshorts.android.data.local.datastore.CacheMetadataStore
 import com.examshorts.android.data.remote.FeedRemoteMediator
 import com.examshorts.android.data.remote.api.FeedApi
 import com.examshorts.android.domain.model.Question
@@ -23,7 +24,8 @@ private const val TAG = "FeedRepositoryImpl"
 @OptIn(ExperimentalCoroutinesApi::class)
 class FeedRepositoryImpl @Inject constructor(
     private val feedApi: FeedApi,
-    private val database: AppDatabase
+    private val database: AppDatabase,
+    private val cacheMetadataStore: CacheMetadataStore
 ) : FeedRepository {
 
     @OptIn(ExperimentalPagingApi::class)
@@ -38,7 +40,8 @@ class FeedRepositoryImpl @Inject constructor(
             remoteMediator = FeedRemoteMediator(
                 topicIds,
                 feedApi,
-                database
+                database,
+                cacheMetadataStore
             ),
             pagingSourceFactory = {
                 database.feedDao().randomPagingSource(topicIds)

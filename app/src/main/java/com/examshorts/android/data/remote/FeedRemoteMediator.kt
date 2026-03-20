@@ -6,7 +6,9 @@ import androidx.paging.LoadType
 import androidx.paging.PagingState
 import androidx.paging.RemoteMediator
 import androidx.room.withTransaction
+import com.alterok.logutils.LogUtils
 import com.examshorts.android.data.local.database.AppDatabase
+import com.examshorts.android.data.local.datastore.CacheMetadataStore
 import com.examshorts.android.data.local.entity.FeedEntity
 import com.examshorts.android.data.local.entity.FeedQuestionWithOptions
 import com.examshorts.android.data.mapper.toOptionEntities
@@ -14,39 +16,57 @@ import com.examshorts.android.data.mapper.toQuestionEntities
 import com.examshorts.android.data.mapper.toTopicCrossRefs
 import com.examshorts.android.data.remote.api.FeedApi
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 
 private const val TAG = "FeedRemoteMediator"
+private const val CACHE_TIMEOUT_MILLIS = 5 * 60 * 1000L // 5 minutes
 
 @OptIn(ExperimentalPagingApi::class)
 class FeedRemoteMediator(
     private val topicIds: List<Long>,
     private val api: FeedApi,
-    private val database: AppDatabase
+    private val database: AppDatabase,
+    private val cacheMetadataStore: CacheMetadataStore
 ) : RemoteMediator<Int, FeedQuestionWithOptions>() {
+
+    override suspend fun initialize(): InitializeAction {
+        val lastTopicsStr = cacheMetadataStore.feedTopics.first()
+        val lastTopicIds =
+            lastTopicsStr?.split(",")?.mapNotNull { it.toLongOrNull() } ?: emptyList()
+
+        return if (lastTopicIds.isEmpty() || isCacheStale() || !lastTopicIds.containsAll(topicIds)) {
+            InitializeAction.LAUNCH_INITIAL_REFRESH
+        } else {
+            InitializeAction.SKIP_INITIAL_REFRESH
+        }
+    }
 
     override suspend fun load(
         loadType: LoadType,
         state: PagingState<Int, FeedQuestionWithOptions>
     ): MediatorResult {
-        Log.i(TAG, "loadType:$loadType with topicIds = ${topicIds.joinToString(",")}")
-
+        LogUtils.i(TAG, "loadType:$loadType with topicIds = ${topicIds.joinToString(",")}")
 
         val page = when (loadType) {
             LoadType.REFRESH -> {
-                delay(500)
+                cacheMetadataStore.setFeedTopics(topicIds.toSet())
                 0
             }
 
             LoadType.APPEND -> {
-                val lastItem = withContext(Dispatchers.IO){ database.feedDao().getLastPositionItem()}
-                    ?: return MediatorResult.Success(endOfPaginationReached = true)
+                val lastStateItem = state.lastItemOrNull()
+
+                val lastItem =
+                    withContext(Dispatchers.IO) { database.feedDao().getLastPositionItem() }
+                        ?: return MediatorResult.Success(true)
 
                 (lastItem.feed.position / state.config.pageSize) + 1
             }
 
-            LoadType.PREPEND -> return MediatorResult.Success(true)
+            LoadType.PREPEND -> {
+                return MediatorResult.Success(true)
+            }
         }
         Log.i(TAG, "fetching...:page=$page")
 
@@ -93,6 +113,11 @@ class FeedRemoteMediator(
                 database.feedDao().insertFeed(entities)
             }
 
+            // Update last sync time only after a successful REFRESH
+            if (loadType == LoadType.REFRESH) {
+                cacheMetadataStore.setFeedLastSyncMillis(System.currentTimeMillis())
+            }
+
             MediatorResult.Success(
                 endOfPaginationReached = result.last
             )
@@ -101,5 +126,10 @@ class FeedRemoteMediator(
             Log.i(TAG, "load: error: $e")
             MediatorResult.Error(e)
         }
+    }
+
+    suspend fun isCacheStale(): Boolean {
+        val lastSync = cacheMetadataStore.feedLastSyncMillis.first()
+        return (System.currentTimeMillis() - lastSync) > CACHE_TIMEOUT_MILLIS
     }
 }

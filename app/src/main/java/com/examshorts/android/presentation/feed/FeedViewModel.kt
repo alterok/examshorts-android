@@ -1,9 +1,9 @@
 package com.examshorts.android.presentation.feed
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.cachedIn
-import androidx.paging.filter
 import androidx.paging.map
 import com.examshorts.android.domain.model.FeedFilters
 import com.examshorts.android.domain.model.QuestionAttempt
@@ -15,7 +15,6 @@ import com.examshorts.android.domain.usecase.ObserveAttemptUseCase
 import com.examshorts.android.domain.usecase.ObserveFiltersUseCase
 import com.examshorts.android.domain.usecase.ResolveTopicIdsUseCase
 import com.examshorts.android.domain.usecase.SaveAttemptUseCase
-import com.examshorts.android.domain.usecase.SaveFiltersUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
@@ -31,7 +30,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import kotlin.collections.get
-import kotlin.text.get
 
 private const val TAG = "FeedViewModel"
 
@@ -59,7 +57,7 @@ class FeedViewModel @Inject constructor(
 
     private val _catalogReady = MutableStateFlow(false)
 
-    val metaFlow = combine(
+    val metadataFlow = combine(
         catalogUseCase(),
         questionTopicTuplesUseCase(),
         attemptUseCase()
@@ -71,7 +69,9 @@ class FeedViewModel @Inject constructor(
     val feed = combine(
         _catalogReady.filter { it },
         selectedFilters
-    ) { _, filters -> filters }
+    ) { _, filters ->
+        _uiState.update { it.copy(selectedFilters = filters) }
+        filters }
         .flatMapLatest { filters ->
             resolveTopicIdsUseCase(filters)
         }
@@ -79,7 +79,7 @@ class FeedViewModel @Inject constructor(
         .flatMapLatest { topicIds ->
             getFeedUseCase(topicIds.toList())
                 .cachedIn(viewModelScope)
-                .combine(metaFlow) { pagingData, a ->
+                .combine(metadataFlow) { pagingData, a ->
                     val catalog = a.first
                     val qtMap = a.second
                     val attemptsMap = a.third

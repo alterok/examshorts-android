@@ -34,15 +34,14 @@ class ResolveTopicIdsUseCase @Inject constructor(
         val selectedTopics = selectedFilters.topicIds
 
         result += selectedTopics
+        return result
 
-        val subjectsCoveredByTopics =
-            catalog.topics
-                .filter { it.id in selectedTopics }
-                .map { it.subjectId }
-                .toSet()
+        val subjectsCoveredByTopics = catalog.topics
+            .filter { it.id in selectedTopics }
+            .map { it.subjectId }
+            .toSet()
 
-        val subjectsToExpand =
-            selectedSubjects - subjectsCoveredByTopics
+        val subjectsToExpand = selectedSubjects - subjectsCoveredByTopics
 
         result += catalog.topics
             .filter { it.subjectId in subjectsToExpand }
@@ -51,19 +50,17 @@ class ResolveTopicIdsUseCase @Inject constructor(
         val subjectsCovered =
             subjectsCoveredByTopics + subjectsToExpand
 
-        val coursesCovered =
-            catalog.subjects
-                .filter { it.id in subjectsCovered }
-                .map { it.courseId }
-                .toSet()
+        val coursesCovered = catalog.subjects
+            .filter { it.id in subjectsCovered }
+            .map { it.courseId }
+            .toSet()
 
         val coursesToExpand =
             selectedCourses - coursesCovered
 
-        val subjectsFromCourses =
-            catalog.subjects
-                .filter { it.courseId in coursesToExpand }
-                .map { it.id }
+        val subjectsFromCourses = catalog.subjects
+            .filter { it.courseId in coursesToExpand }
+            .map { it.id }
 
         result += catalog.topics
             .filter { it.subjectId in subjectsFromCourses }

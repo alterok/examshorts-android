@@ -1,7 +1,5 @@
 package com.examshorts.android.presentation.feed
 
-import android.R.attr.scaleX
-import android.R.attr.scaleY
 import android.content.res.Configuration
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
@@ -54,6 +52,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -135,7 +134,6 @@ fun FeedScreenContent(
     onOptionSelected: (Long, QuestionOption) -> Unit,
 ) {
     val snackBarHostState = remember { SnackbarHostState() }
-    var scrollToTop by remember { mutableStateOf(false) }
 
     LaunchedEffect(state.errorMessage) {
         val message = state.errorMessage ?: return@LaunchedEffect
@@ -176,7 +174,6 @@ fun FeedScreenContent(
         )
 
         Column(modifier = Modifier.fillMaxSize()) {
-            // ── Top bar ──────────────────────────────────
             FeedTopBar(
                 onRefresh = onRefresh,
                 onOpenFilters = onOpenFilters,
@@ -190,16 +187,18 @@ fun FeedScreenContent(
                 when {
                     pagingItems.loadState.refresh == LoadState.Loading || state.isLoading && pagingItems.itemCount == 0 -> {
                         FeedLoadingState()
-                        scrollToTop = true
                     }
 
                     pagingItems.itemSnapshotList.isEmpty() -> {
                         FeedEmptyState()
-                        scrollToTop = true
                     }
 
                     else -> {
-                        FeedPager(pagingItems = pagingItems, scrollToTop, onOptionSelected)
+                        FeedPager(
+                            pagingItems = pagingItems,
+                            state.selectedFilters,
+                            onOptionSelected
+                        )
                     }
                 }
 
@@ -343,14 +342,19 @@ private fun FeedTopBar(
 @Composable
 private fun FeedPager(
     pagingItems: LazyPagingItems<Question>,
-    scrollToTop: Boolean,
+    selectedFilters: FeedFilters,
     onOptionSelected: (Long, QuestionOption) -> Unit
 ) {
     val pagerState = rememberPagerState(pageCount = { pagingItems.itemCount })
 
-    LaunchedEffect(scrollToTop) {
-        if (scrollToTop)
+    var lastFiltersHashCode by rememberSaveable { mutableStateOf<Int?>(null) }
+
+    LaunchedEffect(selectedFilters) {
+
+        if (lastFiltersHashCode != selectedFilters.hashCode()) {
             pagerState.scrollToPage(0)
+            lastFiltersHashCode = selectedFilters.hashCode()
+        }
     }
 
     Box(modifier = Modifier.fillMaxSize()) {

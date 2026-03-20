@@ -105,6 +105,22 @@ object PreviewData {
                                     Topic(9, 1002, "Second Law", null, 4),
                                     Topic(10, 1002, "Carnot Engine", null, 5)
                                 )
+                            ),
+
+
+                            Subject(
+                                id = 1005,
+                                courseId = 101,
+                                name = "Modern Physics",
+                                description = null,
+                                displayOrder = 2,
+                                topics = listOf(
+                                    Topic(160, 1005, "Photoelectric Effect", null, 1),
+                                    Topic(170, 1005, "Bohr Model", null, 2),
+                                    Topic(180, 1005, "De Broglie Waves", null, 3),
+                                    Topic(190, 1005, "Nuclear Physics", null, 4),
+                                    Topic(200, 1005, "Semiconductors", null, 5)
+                                )
                             )
                         )
                     ),
