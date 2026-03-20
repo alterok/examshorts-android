@@ -64,16 +64,18 @@ interface FeedDao {
     fun getLastPositionItem(): FeedQuestionWithOptions?
 
     @Transaction
-    @Query("""
-        SELECT * FROM feed
+    @Query(""" 
+        SELECT * FROM feed f
+        WHERE f.topic_id IN (:topicIds)
         ORDER BY position ASC
     """)
-    fun pagingSource(): PagingSource<Int, FeedQuestionWithOptions>
+    fun pagingSource(topicIds: List<Long>): PagingSource<Int, FeedQuestionWithOptions>
 
     @Transaction
     @Query("""
-        SELECT * FROM feed
+        SELECT * FROM feed f
+        WHERE f.topic_id IN (:topicIds)
         ORDER BY randomPosition ASC
     """)
-    fun randomPagingSource(): PagingSource<Int, FeedQuestionWithOptions>
+    fun randomPagingSource(topicIds: List<Long>): PagingSource<Int, FeedQuestionWithOptions>
 }

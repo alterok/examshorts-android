@@ -1,5 +1,7 @@
 package com.examshorts.android.presentation.feed
 
+import android.R.attr.scaleX
+import android.R.attr.scaleY
 import android.content.res.Configuration
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
@@ -79,6 +81,7 @@ import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.examshorts.android.domain.model.FeedFilters
 import com.examshorts.android.domain.model.Question
+import com.examshorts.android.domain.model.QuestionOption
 import com.examshorts.android.presentation.components.PreviewData.sampleCatalog
 import com.examshorts.android.presentation.components.PreviewData.sampleQuestions
 import kotlinx.coroutines.delay
@@ -94,7 +97,7 @@ fun FeedScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val pagingItems = viewModel.feed.collectAsLazyPagingItems()
-    
+
     FeedScreenContent(
         state = uiState,
         pagingItems = pagingItems,
@@ -102,6 +105,7 @@ fun FeedScreen(
         onRefresh = { pagingItems.refresh() },
         onDismissError = viewModel::clearError,
         modifier = modifier,
+        onOptionSelected = viewModel::onOptionSelected
     )
 }
 
@@ -128,8 +132,11 @@ fun FeedScreenContent(
     onRefresh: () -> Unit,
     onDismissError: () -> Unit,
     modifier: Modifier = Modifier,
+    onOptionSelected: (Long, QuestionOption) -> Unit,
 ) {
     val snackBarHostState = remember { SnackbarHostState() }
+    var scrollToTop by remember { mutableStateOf(false) }
+
     LaunchedEffect(state.errorMessage) {
         val message = state.errorMessage ?: return@LaunchedEffect
         snackBarHostState.showSnackbar(message)
@@ -175,16 +182,25 @@ fun FeedScreenContent(
                 onOpenFilters = onOpenFilters,
             )
 
-            // ── Content ──────────────────────────────────
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f),
             ) {
                 when {
-                    pagingItems.loadState.refresh == LoadState.Loading || state.isLoading && pagingItems.itemCount == 0 -> FeedLoadingState()
-                    pagingItems.itemSnapshotList.isEmpty() -> FeedEmptyState()
-                    else -> FeedPager(pagingItems = pagingItems)
+                    pagingItems.loadState.refresh == LoadState.Loading || state.isLoading && pagingItems.itemCount == 0 -> {
+                        FeedLoadingState()
+                        scrollToTop = true
+                    }
+
+                    pagingItems.itemSnapshotList.isEmpty() -> {
+                        FeedEmptyState()
+                        scrollToTop = true
+                    }
+
+                    else -> {
+                        FeedPager(pagingItems = pagingItems, scrollToTop, onOptionSelected)
+                    }
                 }
 
                 SwipeHint(
@@ -325,8 +341,17 @@ private fun FeedTopBar(
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun FeedPager(pagingItems: LazyPagingItems<Question>) {
+private fun FeedPager(
+    pagingItems: LazyPagingItems<Question>,
+    scrollToTop: Boolean,
+    onOptionSelected: (Long, QuestionOption) -> Unit
+) {
     val pagerState = rememberPagerState(pageCount = { pagingItems.itemCount })
+
+    LaunchedEffect(scrollToTop) {
+        if (scrollToTop)
+            pagerState.scrollToPage(0)
+    }
 
     Box(modifier = Modifier.fillMaxSize()) {
         VerticalPager(
@@ -347,6 +372,7 @@ private fun FeedPager(pagingItems: LazyPagingItems<Question>) {
                     pageOffset = pageOffset,
                     modifier = Modifier
                         .fillMaxWidth(),
+                    onOptionSelected = onOptionSelected
                 )
             }
         }
@@ -360,9 +386,11 @@ private fun QuizFeedCard(
     pageIndex: Int,
     pageOffset: Float,
     modifier: Modifier = Modifier,
+    onOptionSelected: (Long, QuestionOption) -> Unit
 ) {
-    var selectedOption by remember(pageIndex) { mutableStateOf<Int?>(null) }
-    var isRevealed by remember(pageIndex) { mutableStateOf(false) }
+    var selectedOptionId = question.attempt?.selectedOptionId
+    var isRevealed by remember(question.questionId) { mutableStateOf(question.attempt != null) }
+
     val scope = rememberCoroutineScope()
 
     // Card entrance animation
@@ -376,7 +404,6 @@ private fun QuizFeedCard(
         label = "card_alpha",
     )
 
-    // Accent color per card (cycling)
     val accentColors =
         listOf(AccentElectric, AccentCitric, AccentAmber, Color(0xFFAB7FF8))
     val accent = accentColors[pageIndex % accentColors.size]
@@ -440,16 +467,16 @@ private fun QuizFeedCard(
                         label = ('A' + idx).toString(),
                         text = option.text,
                         state = when {
-                            !isRevealed && selectedOption == idx -> OptionState.Selected
+                            !isRevealed && selectedOptionId == option.id -> OptionState.Selected
                             !isRevealed -> OptionState.Default
-                            idx == question.options.indexOfFirst { it.isCorrect } -> OptionState.Correct
-                            selectedOption == idx -> OptionState.Wrong
+                            option.isCorrect -> OptionState.Correct
+                            selectedOptionId == option.id -> OptionState.Wrong
                             else -> OptionState.Dimmed
                         },
                         accent = accent,
                         onClick = {
                             if (!isRevealed) {
-                                selectedOption = idx
+                                onOptionSelected(question.questionId, option)
                                 scope.launch {
                                     delay(200)
                                     isRevealed = true
@@ -973,6 +1000,7 @@ fun FeedScreenPreview() {
         onOpenFilters = {},
         onRefresh = {},
         onDismissError = {},
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier.fillMaxSize(),
+        onOptionSelected = { a, b -> }
     )
 }

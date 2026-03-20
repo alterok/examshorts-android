@@ -1,9 +1,11 @@
 package com.examshorts.android.core.di
 
+import com.examshorts.android.data.repository.AttemptRepositoryImpl
 import com.examshorts.android.data.repository.CatalogRepositoryImpl
 import com.examshorts.android.data.repository.FeedRepositoryImpl
 import com.examshorts.android.data.repository.FilterRepositoryImpl
 import com.examshorts.android.data.repository.QuestionTopicRepositoryImpl
+import com.examshorts.android.domain.repository.AttemptRepository
 import com.examshorts.android.domain.repository.CatalogRepository
 import com.examshorts.android.domain.repository.FeedRepository
 import com.examshorts.android.domain.repository.FilterRepository
@@ -33,4 +35,8 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindFilterRepository(impl: FilterRepositoryImpl): FilterRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindAttemptRepository(impl: AttemptRepositoryImpl): AttemptRepository
 }

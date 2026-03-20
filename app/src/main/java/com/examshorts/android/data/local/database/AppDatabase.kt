@@ -5,11 +5,13 @@ import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import com.examshorts.android.data.local.dao.CatalogDao
 import com.examshorts.android.data.local.dao.FeedDao
+import com.examshorts.android.data.local.dao.QuestionAttemptDao
 import com.examshorts.android.data.local.dao.QuestionDao
 import com.examshorts.android.data.local.dao.TopicDao
 import com.examshorts.android.data.local.entity.CategoryEntity
 import com.examshorts.android.data.local.entity.CourseEntity
 import com.examshorts.android.data.local.entity.FeedEntity
+import com.examshorts.android.data.local.entity.QuestionAttemptEntity
 import com.examshorts.android.data.local.entity.QuestionEntity
 import com.examshorts.android.data.local.entity.QuestionOptionEntity
 import com.examshorts.android.data.local.entity.SubjectEntity
@@ -26,8 +28,9 @@ import com.examshorts.android.data.local.entity.TopicQuestionCrossRef
         QuestionEntity::class,
         QuestionOptionEntity::class,
         FeedEntity::class,
+        QuestionAttemptEntity::class
     ],
-    version = 2,
+    version = 5,
     exportSchema = false,
 )
 @TypeConverters(RoomConverters::class)
@@ -36,4 +39,5 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun questionDao(): QuestionDao
     abstract fun topicDao(): TopicDao
     abstract fun feedDao(): FeedDao
+    abstract fun attemptDao(): QuestionAttemptDao
 }

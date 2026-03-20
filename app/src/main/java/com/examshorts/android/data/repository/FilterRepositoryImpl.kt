@@ -1,7 +1,7 @@
 package com.examshorts.android.data.repository
 
 
-import com.examshorts.android.data.datastore.FilterPreferencesDataStore
+import com.examshorts.android.data.local.datastore.FilterPreferencesDataStore
 import com.examshorts.android.domain.model.FeedFilters
 import com.examshorts.android.domain.repository.FilterRepository
 import kotlinx.coroutines.flow.Flow

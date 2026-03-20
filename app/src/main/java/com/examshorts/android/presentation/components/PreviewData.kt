@@ -5,6 +5,7 @@ import com.examshorts.android.domain.model.Category
 import com.examshorts.android.domain.model.Course
 import com.examshorts.android.domain.model.Difficulty
 import com.examshorts.android.domain.model.Question
+import com.examshorts.android.domain.model.QuestionAttempt
 import com.examshorts.android.domain.model.QuestionOption
 import com.examshorts.android.domain.model.Subject
 import com.examshorts.android.domain.model.Topic
@@ -35,7 +36,8 @@ object PreviewData {
             ),
             subjectName = "C++",
             categoryName = "College",
-            courseName = "Programming"
+            courseName = "Programming",
+            attempt = QuestionAttempt(101, 1, false, System.currentTimeMillis())
         ),
         Question(
             questionId = 102,
@@ -52,7 +54,8 @@ object PreviewData {
             topics = emptyList(),
             subjectName = "Java",
             categoryName = "College",
-            courseName = "Programming"
+            courseName = "Programming",
+            attempt = null
         ),
     )
 

@@ -3,11 +3,18 @@ package com.examshorts.android.presentation.feed
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.cachedIn
+import androidx.paging.filter
+import androidx.paging.map
 import com.examshorts.android.domain.model.FeedFilters
+import com.examshorts.android.domain.model.QuestionAttempt
+import com.examshorts.android.domain.model.QuestionOption
 import com.examshorts.android.domain.usecase.GetCatalogUseCase
 import com.examshorts.android.domain.usecase.GetFeedUseCase
+import com.examshorts.android.domain.usecase.GetQuestionTopicTuplesUseCase
+import com.examshorts.android.domain.usecase.ObserveAttemptUseCase
 import com.examshorts.android.domain.usecase.ObserveFiltersUseCase
 import com.examshorts.android.domain.usecase.ResolveTopicIdsUseCase
+import com.examshorts.android.domain.usecase.SaveAttemptUseCase
 import com.examshorts.android.domain.usecase.SaveFiltersUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -23,6 +30,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlin.collections.get
+import kotlin.text.get
 
 private const val TAG = "FeedViewModel"
 
@@ -31,7 +40,10 @@ private const val TAG = "FeedViewModel"
 class FeedViewModel @Inject constructor(
     private val getFeedUseCase: GetFeedUseCase,
     private val resolveTopicIdsUseCase: ResolveTopicIdsUseCase,
+    private val saveAttemptUseCase: SaveAttemptUseCase,
     private val catalogUseCase: GetCatalogUseCase,
+    questionTopicTuplesUseCase: GetQuestionTopicTuplesUseCase,
+    attemptUseCase: ObserveAttemptUseCase,
     observeFiltersUseCase: ObserveFiltersUseCase
 ) : ViewModel() {
 
@@ -47,6 +59,14 @@ class FeedViewModel @Inject constructor(
 
     private val _catalogReady = MutableStateFlow(false)
 
+    val metaFlow = combine(
+        catalogUseCase(),
+        questionTopicTuplesUseCase(),
+        attemptUseCase()
+    ) { catalog, qtMap, attempts ->
+        Triple(catalog, qtMap, attempts)
+    }.distinctUntilChanged()
+
     @OptIn(FlowPreview::class)
     val feed = combine(
         _catalogReady.filter { it },
@@ -59,12 +79,62 @@ class FeedViewModel @Inject constructor(
         .flatMapLatest { topicIds ->
             getFeedUseCase(topicIds.toList())
                 .cachedIn(viewModelScope)
+                .combine(metaFlow) { pagingData, a ->
+                    val catalog = a.first
+                    val qtMap = a.second
+                    val attemptsMap = a.third
+
+                    val subjectMap = catalog.subjects.associateBy { it.id }
+                    val courseMap = catalog.courses.associateBy { it.id }
+                    val categoryMap = catalog.categories.associateBy { it.id }
+
+                    val topicToSubjectMap = catalog.topics.associate { it.id to it.subjectId }
+                    val subjectToCourseMap = catalog.subjects.associate { it.id to it.courseId }
+                    val courseToCategoryMap = catalog.courses.associate { it.id to it.categoryId }
+
+                    pagingData
+                        .map { q ->
+
+                            val qTopics = qtMap[q.questionId] ?: emptyList()
+
+                            val primaryTopic = qTopics.firstOrNull()
+
+                            val subjectId = primaryTopic?.let { topicToSubjectMap[it.id] }
+                            val courseId = subjectId?.let { subjectToCourseMap[it] }
+                            val categoryId = courseId?.let { courseToCategoryMap[it] }
+
+                            val subject = subjectMap[subjectId]
+                            val course = courseMap[courseId]
+                            val category = categoryMap[categoryId]
+
+                            q.copy(
+                                categoryName = category?.name,
+                                courseName = course?.name,
+                                subjectName = subject?.name,
+                                topics = qTopics,
+                                attempt = attemptsMap[q.questionId]
+                            )
+                        }
+                }
         }
 
     init {
         viewModelScope.launch {
             catalogUseCase.refresh()
             _catalogReady.value = true
+        }
+    }
+
+    fun onOptionSelected(questionId: Long, selectedOption: QuestionOption) {
+        viewModelScope.launch {
+            saveAttemptUseCase(
+                QuestionAttempt(
+                    questionId = questionId,
+                    selectedOptionId = selectedOption.id,
+                    isCorrect = selectedOption.isCorrect,
+                    attemptedAt = System.currentTimeMillis(),
+                )
+            )
         }
     }
 

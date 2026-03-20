@@ -20,6 +20,7 @@ data class Question(
     val courseName: String?,
     val subjectName: String?,
     val topics: List<Topic>,
+    val attempt: QuestionAttempt?
 )
 
 enum class Reaction { LIKE, DISLIKE }

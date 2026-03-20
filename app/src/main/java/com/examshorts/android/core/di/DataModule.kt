@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.room.Room
 import com.examshorts.android.data.local.dao.CatalogDao
 import com.examshorts.android.data.local.dao.FeedDao
+import com.examshorts.android.data.local.dao.QuestionAttemptDao
 import com.examshorts.android.data.local.dao.QuestionDao
 import com.examshorts.android.data.local.dao.TopicDao
 import com.examshorts.android.data.local.database.AppDatabase
@@ -22,8 +23,8 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 object DataModule {
 
-    @Provides
     @Singleton
+    @Provides
     fun provideAppDatabase(
         @ApplicationContext context: Context,
     ): AppDatabase {
@@ -46,6 +47,8 @@ object DataModule {
 
     @Provides
     fun provideFeedDao(database: AppDatabase): FeedDao = database.feedDao()
+    @Provides
+    fun provideAttemptDao(database: AppDatabase): QuestionAttemptDao = database.attemptDao()
 
     @Provides
     @Singleton

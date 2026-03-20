@@ -17,7 +17,8 @@ import androidx.room.PrimaryKey
         )
     ],
     indices = [
-        Index("question_id")
+        Index("question_id"),
+        Index("topic_id")
     ]
 )
 data class FeedEntity(
@@ -32,5 +33,8 @@ data class FeedEntity(
     val position: Int,
 
     @ColumnInfo(name = "randomPosition")
-    val randomPosition: Int
+    val randomPosition: Int,
+
+    @ColumnInfo(name = "topic_id")
+    val topicId: Long
 )
