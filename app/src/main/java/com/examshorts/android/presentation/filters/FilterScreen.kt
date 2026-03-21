@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -41,6 +40,7 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -51,11 +51,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -64,40 +68,25 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.examshorts.android.core.theme.AccentBlue
+import com.examshorts.android.core.theme.AccentCoral
+import com.examshorts.android.core.theme.AccentMint
+import com.examshorts.android.core.theme.BgCard
+import com.examshorts.android.core.theme.BgDeep
+import com.examshorts.android.core.theme.Border
 import com.examshorts.android.core.theme.ExamShortsTheme
+import com.examshorts.android.core.theme.LocalGlowColors
+import com.examshorts.android.core.theme.SurfaceOverlay
+import com.examshorts.android.core.theme.TextMuted
 import com.examshorts.android.domain.model.Course
 import com.examshorts.android.domain.model.FeedFilters
 import com.examshorts.android.domain.model.Subject
 import com.examshorts.android.domain.model.Topic
 import com.examshorts.android.presentation.components.PreviewData
+import com.examshorts.android.presentation.components.utils.neonColor
+import com.examshorts.android.presentation.components.utils.thenIf
 import com.examshorts.android.presentation.filters.components.FilterChipItem
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Design Tokens
-// ─────────────────────────────────────────────────────────────────────────────
-private val BgDeep         = Color(0xFF080C14)
-private val BgCard         = Color(0xFF0E1420)
-private val SurfaceOverlay = Color(0xFF1A2235)
-private val BgSection      = Color(0xFF0B1019)
-private val AccentBlue     = Color(0xFF4F8EF7)
-private val AccentMint     = Color(0xFF34D399)
-private val AccentViolet   = Color(0xFFAB7FF8)
-private val AccentAmber    = Color(0xFFFBBF24)
-private val AccentCoral    = Color(0xFFFC5C7D)
-private val AccentSky      = Color(0xFF38BDF8)
-private val TextPrimary    = Color(0xFFF0F4FF)
-private val TextSecondary  = Color(0xFF8B96B0)
-private val TextMuted      = Color(0xFF4A5568)
-private val Border         = Color(0xFF1E2D45)
-
-private val CardAccents = listOf(
-    AccentBlue, AccentMint, AccentViolet,
-    AccentAmber, AccentCoral, AccentSky,
-)
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Entry point (unchanged wiring)
-// ─────────────────────────────────────────────────────────────────────────────
 @Composable
 fun FilterScreen(
     onBack: () -> Unit,
@@ -120,9 +109,6 @@ fun FilterScreen(
     )
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Screen Content
-// ─────────────────────────────────────────────────────────────────────────────
 @Composable
 fun FilterScreenContent(
     state: FilterUiState,
@@ -144,31 +130,40 @@ fun FilterScreenContent(
     }
 
     val isCategorySelected = state.selectedFilters.categoryIds.isNotEmpty()
-    val isCourseSelected   = state.selectedFilters.courseIds.isNotEmpty()
-    val canApply           = state.selectedFilters.topicIds.isNotEmpty()
-    val canClear           = state.selectedFilters.hasAnySelection()
+    val isCourseSelected = state.selectedFilters.courseIds.isNotEmpty()
+    val canApply = state.selectedFilters.topicIds.isNotEmpty()
+    val canClear = state.selectedFilters.hasAnySelection()
+    val glowColors = LocalGlowColors.current
+    val background = colorScheme.background
 
     Box(
         modifier = modifier
-            .fillMaxSize()
-            .background(BgDeep),
+            .fillMaxSize(),
     ) {
         // Ambient glow at top
         Box(
             modifier = Modifier
-                .size(300.dp)
-                .align(Alignment.TopCenter)
-                .offset(y = (-80).dp)
-                .drawBehind {
-                    drawCircle(
-                        brush = Brush.radialGradient(
-                            colors = listOf(
-                                AccentBlue.copy(alpha = 0.12f),
-                                Color.Transparent,
-                            )
+                .fillMaxSize()
+                .drawWithCache {
+                    val brush = Brush.verticalGradient(
+                        colorStops = arrayOf(
+                            0.0f to glowColors.blue.copy(alpha = 0.2f),
+                            0.15f to glowColors.blue.copy(alpha = 0.1f),
+                            0.30f to background,
+
+                            0.50f to Color.Black,
+
+                            0.70f to background,
+                            0.85f to glowColors.blue.copy(alpha = 0.075f),
+                            1.0f to glowColors.blue.copy(alpha = 0.15f),
                         )
                     )
+
+                    onDrawBehind {
+                        drawRect(brush = brush)
+                    }
                 }
+                .blur(60.dp)
         )
 
         Column(modifier = Modifier.fillMaxSize()) {
@@ -204,15 +199,26 @@ fun FilterScreenContent(
                 // Course (animated appearance)
                 AnimatedVisibility(
                     visible = isCategorySelected,
-                    enter = fadeIn(tween(300)) + expandVertically(tween(350, easing = EaseOutCubic)),
-                    exit  = fadeOut(tween(200)) + shrinkVertically(tween(250)),
+                    enter = fadeIn(tween(300)) + expandVertically(
+                        tween(
+                            350,
+                            easing = EaseOutCubic
+                        )
+                    ),
+                    exit = fadeOut(tween(200)) + shrinkVertically(tween(250)),
                 ) {
                     CourseCardSection(
                         stepNumber = 2,
-                        title = "Course",
+                        heading = "Course",
                         items = state.catalog.courses
                             .filter { it.categoryId in state.selectedFilters.categoryIds }
-                            .map { FilterChipItem(it.id, it.name) },
+                            .map {
+                                FilterChipItem(
+                                    it.id,
+                                    it.name,
+                                    state.catalog.categories.firstOrNull { a -> it.categoryId == a.id }?.name
+                                )
+                            },
                         selectedIds = state.selectedFilters.courseIds,
                         onToggle = onToggleCourse,
                     )
@@ -221,8 +227,13 @@ fun FilterScreenContent(
                 // Subjects & Topics (animated appearance)
                 AnimatedVisibility(
                     visible = isCourseSelected,
-                    enter = fadeIn(tween(300)) + expandVertically(tween(400, easing = EaseOutCubic)),
-                    exit  = fadeOut(tween(200)) + shrinkVertically(tween(250)),
+                    enter = fadeIn(tween(300)) + expandVertically(
+                        tween(
+                            400,
+                            easing = EaseOutCubic
+                        )
+                    ),
+                    exit = fadeOut(tween(200)) + shrinkVertically(tween(250)),
                 ) {
                     SubjectTopicSection(
                         courses = state.catalog.courses,
@@ -258,24 +269,25 @@ fun FilterScreenContent(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(BgDeep.copy(alpha = 0.88f)),
+                    .background(background.copy(alpha = 0.88f)),
                 contentAlignment = Alignment.Center,
             ) {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
-                    CircularProgressIndicator(color = AccentBlue, strokeWidth = 2.dp)
-                    Text("Loading filters…", color = TextSecondary, fontSize = 13.sp)
+                    CircularProgressIndicator(
+                        color = colorScheme.primaryContainer,
+                        strokeWidth = 2.dp
+                    )
+                    Text("Loading filters…", color = colorScheme.onSurfaceVariant, fontSize = 13.sp)
                 }
             }
         }
     }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Top Bar
-// ─────────────────────────────────────────────────────────────────────────────
+
 @Composable
 private fun FilterTopBar(
     canClear: Boolean,
@@ -297,15 +309,15 @@ private fun FilterTopBar(
                 modifier = Modifier
                     .size(40.dp)
                     .clip(RoundedCornerShape(12.dp))
-                    .background(SurfaceOverlay)
-                    .border(1.dp, Border, RoundedCornerShape(12.dp))
+                    .background(colorScheme.surfaceContainerHigh)
+                    .border(1.dp, colorScheme.outline, RoundedCornerShape(12.dp))
                     .clickable(onClick = onBack),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                     contentDescription = "Back",
-                    tint = TextPrimary,
+                    tint = colorScheme.onSurface,
                     modifier = Modifier.size(20.dp),
                 )
             }
@@ -318,12 +330,12 @@ private fun FilterTopBar(
                     fontWeight = FontWeight.ExtraBold,
                     fontSize = 20.sp,
                     letterSpacing = (-0.5).sp,
-                    color = TextPrimary,
+                    color = colorScheme.onSurface,
                 )
                 Text(
                     text = "Select topics to practise",
                     fontSize = 11.sp,
-                    color = TextSecondary,
+                    color = colorScheme.onSurfaceVariant,
                     letterSpacing = 0.2.sp,
                 )
             }
@@ -334,9 +346,10 @@ private fun FilterTopBar(
                     .clip(RoundedCornerShape(20.dp))
                     .alpha(if (canClear) 1f else 0.35f)
                     .background(SurfaceOverlay)
-                    .border(1.dp, Border, RoundedCornerShape(20.dp))
+                    .border(1.dp, colorScheme.outline, RoundedCornerShape(20.dp))
                     .clickable(enabled = canClear, onClick = onClearAll)
-                    .padding(horizontal = 14.dp, vertical = 8.dp),
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
+                contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = "Clear",
@@ -354,7 +367,12 @@ private fun FilterTopBar(
                 .height(1.dp)
                 .background(
                     Brush.horizontalGradient(
-                        listOf(Color.Transparent, Border, Border, Color.Transparent)
+                        listOf(
+                            Color.Transparent,
+                            colorScheme.outline,
+                            colorScheme.outline,
+                            Color.Transparent
+                        )
                     )
                 )
         )
@@ -375,10 +393,11 @@ private fun CategoryCardSection(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = 20.dp, bottom = 4.dp),
+            .padding(top = 4.dp, bottom = 4.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         SectionHeader(stepNumber = stepNumber, title = title)
+
         LazyRow(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             contentPadding = PaddingValues(horizontal = 16.dp),
@@ -387,6 +406,7 @@ private fun CategoryCardSection(
                 val isSelected = item.id in selectedIds
                 SelectionCard(
                     label = item.title,
+                    subLabel = item.subTitle,
                     isSelected = isSelected,
                     cardIndex = index,
                     onClick = { onToggle(item.id) },
@@ -396,13 +416,11 @@ private fun CategoryCardSection(
     }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Course card row
-// ─────────────────────────────────────────────────────────────────────────────
+
 @Composable
 private fun CourseCardSection(
     stepNumber: Int,
-    title: String,
+    heading: String,
     items: List<FilterChipItem>,
     selectedIds: Set<Long>,
     onToggle: (Long) -> Unit,
@@ -413,15 +431,17 @@ private fun CourseCardSection(
             .padding(top = 20.dp, bottom = 4.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        SectionHeader(stepNumber = stepNumber, title = title)
+        SectionHeader(stepNumber = stepNumber, title = heading)
+
         LazyRow(
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
             contentPadding = PaddingValues(horizontal = 16.dp),
         ) {
             itemsIndexed(items = items, key = { _, it -> it.id }) { index, item ->
                 val isSelected = item.id in selectedIds
                 SelectionCard(
                     label = item.title,
+                    subLabel = item.subTitle,
                     isSelected = isSelected,
                     cardIndex = index,
                     onClick = { onToggle(item.id) },
@@ -431,18 +451,15 @@ private fun CourseCardSection(
     }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Generic single-item selection card (used by Category + Course rows)
-// Same card shell as SubjectTopicCard — accent bar, glow border, badge, chip.
-// ─────────────────────────────────────────────────────────────────────────────
 @Composable
 private fun SelectionCard(
     label: String,
+    subLabel: String?,
     isSelected: Boolean,
     cardIndex: Int,
     onClick: () -> Unit,
 ) {
-    val accent = CardAccents[cardIndex % CardAccents.size]
+    val accent = LocalGlowColors.current.blue
 
     val borderAlpha by animateFloatAsState(
         targetValue = if (isSelected) 1f else 0.10f,
@@ -455,186 +472,112 @@ private fun SelectionCard(
         label = "glow_alpha",
     )
 
-    Box(
+    Column(
         modifier = Modifier
-            .width(150.dp)
+            .width(160.dp)
             .drawBehind {
                 if (glowAlpha > 0f) {
-                    drawCircle(
-                        brush = Brush.radialGradient(
-                            colors = listOf(
-                                accent.copy(alpha = glowAlpha * 0.22f),
-                                Color.Transparent,
-                            ),
-                            center = Offset(size.width / 2f, 0f),
-                            radius = size.width * 0.9f,
-                        ),
-                        radius = size.width * 0.9f,
-                        center = Offset(size.width / 2f, 0f),
-                    )
+                    drawIntoCanvas { canvas ->
+                        val paint = Paint().apply {
+                            color = accent.copy(alpha = glowAlpha)
+                            asFrameworkPaint().apply {
+                                maskFilter = android.graphics.BlurMaskFilter(
+                                    12.dp.toPx(),
+                                    android.graphics.BlurMaskFilter.Blur.NORMAL
+                                )
+                            }
+                        }
+
+                        canvas.drawRoundRect(
+                            0f,
+                            0f,
+                            size.width,
+                            size.height,
+                            16.dp.toPx(),
+                            16.dp.toPx(),
+                            paint
+                        )
+                    }
                 }
             }
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(16.dp))
             .background(BgCard)
             .border(
                 width = 1.dp,
                 brush = Brush.linearGradient(
                     colors = listOf(
-                        accent.copy(alpha = borderAlpha * 0.9f),
-                        accent.copy(alpha = borderAlpha * 0.25f),
-                        Color.Transparent,
+                        accent.copy(alpha = borderAlpha * 0.5f),
+                        accent.copy(alpha = borderAlpha * 0.5f),
+                        accent.copy(alpha = borderAlpha * 0.5f),
                     ),
                     start = Offset(0f, 0f),
                     end = Offset(150f, 120f),
                 ),
-                shape = RoundedCornerShape(20.dp),
+                shape = RoundedCornerShape(16.dp),
             )
+            .padding(horizontal = 16.dp, vertical = 12.dp)
             .clickable(onClick = onClick),
     ) {
-        // Top accent bar
-        Box(
-            modifier = Modifier
-                .align(Alignment.TopStart)
-                .width(44.dp)
-                .height(3.dp)
-                .clip(RoundedCornerShape(bottomEnd = 3.dp))
-                .alpha(if (isSelected) 1f else 0.15f)
-                .background(
-                    Brush.horizontalGradient(listOf(accent, accent.copy(alpha = 0f)))
-                ),
-        )
-
-        Column(
-            modifier = Modifier.padding(
-                start = 12.dp, end = 12.dp,
-                top = 14.dp, bottom = 14.dp,
-            ),
+        // Header
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.Top,
+            horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            // Header row: label + badge
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.Top,
-                horizontalArrangement = Arrangement.SpaceBetween,
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(end = 4.dp)
+                    .align(Alignment.CenterVertically)
             ) {
                 Text(
                     text = label,
                     fontWeight = FontWeight.ExtraBold,
                     fontSize = 14.sp,
                     letterSpacing = (-0.4).sp,
-                    color = TextPrimary,
-                    maxLines = 2,
+                    color = colorScheme.onSurface,
+                    maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     lineHeight = 18.sp,
-                    modifier = Modifier.weight(1f),
                 )
-
-                if (isSelected) {
-                    Spacer(Modifier.width(6.dp))
-                    val scale by animateFloatAsState(
-                        targetValue = 1.08f,
-                        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
-                        label = "badge_scale",
+                if (subLabel != null) {
+                    Spacer(Modifier.height(0.dp))
+                    Text(
+                        text = subLabel.uppercase(),
+                        fontSize = 9.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 0.9.sp,
+                        color = accent.copy(alpha = 0.75f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
-                    Box(
-                        modifier = Modifier
-                            .graphicsLayer { scaleX = scale; scaleY = scale }
-                            .size(22.dp)
-                            .clip(CircleShape)
-                            .background(
-                                Brush.radialGradient(listOf(accent, accent.copy(0.7f)))
-                            )
-                            .border(1.dp, accent.copy(0.8f), CircleShape),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Check,
-                            contentDescription = null,
-                            tint = Color.White,
-                            modifier = Modifier.size(12.dp),
-                        )
-                    }
                 }
             }
 
-            Spacer(Modifier.height(10.dp))
-
-            // Gradient divider
             Box(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .height(1.dp)
-                    .background(
-                        Brush.horizontalGradient(
-                            colors = listOf(
-                                accent.copy(alpha = if (isSelected) 0.4f else 0.12f),
-                                Border.copy(alpha = 0.4f),
-                                Color.Transparent,
-                            )
+                    .size(28.dp)
+                    .clip(CircleShape)
+                    .thenIf(isSelected) {
+                        background(
+                            Brush.radialGradient(listOf(accent.copy(0.7f), accent))
                         )
-                    ),
-            )
-
-            Spacer(Modifier.height(10.dp))
-
-            // Single selection chip
-            val bgColor by animateColorAsState(
-                targetValue = if (isSelected) accent.copy(alpha = 0.16f) else SurfaceOverlay,
-                animationSpec = tween(250, easing = EaseOutCubic),
-                label = "chip_bg",
-            )
-            val borderColor by animateColorAsState(
-                targetValue = if (isSelected) accent.copy(alpha = 0.55f) else Border,
-                animationSpec = tween(250),
-                label = "chip_border",
-            )
-            val textColor by animateColorAsState(
-                targetValue = if (isSelected) accent else TextSecondary,
-                animationSpec = tween(250),
-                label = "chip_text",
-            )
-            val iconAlpha by animateFloatAsState(
-                targetValue = if (isSelected) 1f else 0f,
-                animationSpec = tween(200),
-                label = "icon_alpha",
-            )
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(bgColor)
-                    .border(1.dp, borderColor, RoundedCornerShape(10.dp))
-                    .padding(horizontal = 9.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            .border(1.dp, accent.copy(0.8f), CircleShape)
+                    }
+                    .align(Alignment.CenterVertically),
+                contentAlignment = Alignment.Center,
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(14.dp)
-                        .alpha(iconAlpha)
-                        .clip(CircleShape)
-                        .background(accent.copy(alpha = 0.25f)),
-                    contentAlignment = Alignment.Center,
-                ) {
+                if (isSelected)
                     Icon(
                         imageVector = Icons.Rounded.Check,
                         contentDescription = null,
-                        tint = accent,
-                        modifier = Modifier.size(9.dp),
+                        tint = Color.White,
+                        modifier = Modifier.size(14.dp),
                     )
-                }
-                Text(
-                    text = if (isSelected) "Selected" else "Tap to select",
-                    fontSize = 11.sp,
-                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
-                    color = textColor,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
-                )
             }
         }
     }
+
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -665,14 +608,21 @@ private fun SectionHeader(stepNumber: Int, title: String) {
             text = title,
             fontSize = 13.sp,
             fontWeight = FontWeight.Bold,
-            color = TextPrimary,
+            color = colorScheme.onSurface,
             letterSpacing = 0.3.sp,
         )
         Box(
             modifier = Modifier
                 .weight(1f)
                 .height(1.dp)
-                .background(Brush.horizontalGradient(listOf(Border, Color.Transparent)))
+                .background(
+                    Brush.horizontalGradient(
+                        listOf(
+                            colorScheme.outline,
+                            Color.Transparent
+                        )
+                    )
+                )
         )
     }
 }
@@ -707,17 +657,17 @@ fun SubjectTopicSection(
         }
 
         LazyRow(
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
             contentPadding = PaddingValues(horizontal = 16.dp),
         ) {
             itemsIndexed(items = subjects, key = { _, s -> s.id }) { index, subject ->
                 val topics = allTopics.filter { it.subjectId == subject.id }
                 val selectedCount = topics.count { it.id in selectedTopicIds }
                 val selectionState = when {
-                    topics.isEmpty()                          -> TopicSelectionState.NONE
-                    selectedCount == topics.size              -> TopicSelectionState.ALL
-                    selectedCount > 0                         -> TopicSelectionState.PARTIAL
-                    else                                      -> TopicSelectionState.NONE
+                    topics.isEmpty() -> TopicSelectionState.NONE
+                    selectedCount == topics.size -> TopicSelectionState.ALL
+                    selectedCount > 0 -> TopicSelectionState.PARTIAL
+                    else -> TopicSelectionState.NONE
                 }
                 val course = courses.firstOrNull { subject in it.subjects }
 
@@ -754,7 +704,12 @@ private fun BottomActionBar(
                 .height(1.dp)
                 .background(
                     Brush.horizontalGradient(
-                        listOf(Color.Transparent, Border, Border, Color.Transparent)
+                        listOf(
+                            Color.Transparent,
+                            colorScheme.outline,
+                            colorScheme.outline,
+                            Color.Transparent
+                        )
                     )
                 )
         )
@@ -834,9 +789,7 @@ private fun BottomActionBar(
     }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Subject Topic Card
-// ─────────────────────────────────────────────────────────────────────────────
+
 enum class TopicSelectionState { ALL, PARTIAL, NONE }
 
 @Composable
@@ -850,22 +803,22 @@ fun SubjectTopicCard(
     modifier: Modifier = Modifier,
     cardIndex: Int = 0,
 ) {
-    val accent = CardAccents[cardIndex % CardAccents.size]
+    val accent = neonColor(subject.name.plus(course).hashCode())
 
     val glowAlpha by animateFloatAsState(
         targetValue = when (selectionState) {
-            TopicSelectionState.ALL     -> 0.55f
+            TopicSelectionState.ALL -> 0.55f
             TopicSelectionState.PARTIAL -> 0.28f
-            TopicSelectionState.NONE    -> 0f
+            TopicSelectionState.NONE -> 0f
         },
         animationSpec = tween(380, easing = EaseOutCubic),
         label = "glow_alpha",
     )
     val borderAlpha by animateFloatAsState(
         targetValue = when (selectionState) {
-            TopicSelectionState.ALL     -> 1f
+            TopicSelectionState.ALL -> 1f
             TopicSelectionState.PARTIAL -> 0.45f
-            TopicSelectionState.NONE    -> 0.10f
+            TopicSelectionState.NONE -> 0.10f
         },
         animationSpec = tween(300),
         label = "border_alpha",
@@ -874,23 +827,33 @@ fun SubjectTopicCard(
 
     Box(
         modifier = modifier
-            .width(200.dp)
+            .width(192.dp)
             .drawBehind {
                 if (glowAlpha > 0f) {
-                    drawCircle(
-                        brush = Brush.radialGradient(
-                            colors = listOf(
-                                accent.copy(alpha = glowAlpha * 0.22f),
-                                Color.Transparent,
-                            ),
-                            center = Offset(size.width / 2f, 0f),
-                            radius = size.width * 0.9f,
-                        ),
-                        radius = size.width * 0.9f,
-                        center = Offset(size.width / 2f, 0f),
-                    )
+                    drawIntoCanvas { canvas ->
+                        val paint = Paint().apply {
+                            color = accent.copy(alpha = glowAlpha)
+                            asFrameworkPaint().apply {
+                                maskFilter = android.graphics.BlurMaskFilter(
+                                    32f,
+                                    android.graphics.BlurMaskFilter.Blur.NORMAL
+                                )
+                            }
+                        }
+
+                        canvas.drawRoundRect(
+                            0f,
+                            0f,
+                            size.width,
+                            size.height,
+                            20.dp.toPx(),
+                            20.dp.toPx(),
+                            paint
+                        )
+                    }
                 }
             }
+
             .clip(RoundedCornerShape(20.dp))
             .background(BgCard)
             .border(
@@ -916,9 +879,9 @@ fun SubjectTopicCard(
                 .clip(RoundedCornerShape(bottomEnd = 3.dp))
                 .alpha(
                     when (selectionState) {
-                        TopicSelectionState.ALL     -> 1f
+                        TopicSelectionState.ALL -> 1f
                         TopicSelectionState.PARTIAL -> 0.55f
-                        TopicSelectionState.NONE    -> 0.15f
+                        TopicSelectionState.NONE -> 0.15f
                     }
                 )
                 .background(
@@ -944,7 +907,7 @@ fun SubjectTopicCard(
                         fontWeight = FontWeight.ExtraBold,
                         fontSize = 14.sp,
                         letterSpacing = (-0.4).sp,
-                        color = TextPrimary,
+                        color = colorScheme.onSurface,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                         lineHeight = 18.sp,
@@ -1072,12 +1035,12 @@ private fun TopicChip(
         label = "chip_bg",
     )
     val borderColor by animateColorAsState(
-        targetValue = if (isSelected) accent.copy(alpha = 0.55f) else Border,
+        targetValue = if (isSelected) accent.copy(alpha = 0.55f) else colorScheme.outline,
         animationSpec = tween(250),
         label = "chip_border",
     )
     val textColor by animateColorAsState(
-        targetValue = if (isSelected) accent else TextSecondary,
+        targetValue = if (isSelected) accent else colorScheme.onSurfaceVariant,
         animationSpec = tween(250),
         label = "chip_text",
     )

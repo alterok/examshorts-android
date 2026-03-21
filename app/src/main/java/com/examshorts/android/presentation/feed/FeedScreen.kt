@@ -78,6 +78,18 @@ import androidx.paging.LoadStates
 import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
+import com.examshorts.android.core.theme.AccentAmber
+import com.examshorts.android.core.theme.AccentCitric
+import com.examshorts.android.core.theme.AccentElectric
+import com.examshorts.android.core.theme.AccentMint
+import com.examshorts.android.core.theme.AccentRed
+import com.examshorts.android.core.theme.BgCard
+import com.examshorts.android.core.theme.BgCardAlt
+import com.examshorts.android.core.theme.BgDeep
+import com.examshorts.android.core.theme.GlowBlue
+import com.examshorts.android.core.theme.TextMuted
+import com.examshorts.android.core.theme.TextPrimary
+import com.examshorts.android.core.theme.TextSecondary
 import com.examshorts.android.domain.model.FeedFilters
 import com.examshorts.android.domain.model.Question
 import com.examshorts.android.domain.model.QuestionOption
@@ -107,20 +119,6 @@ fun FeedScreen(
         onOptionSelected = viewModel::onOptionSelected
     )
 }
-
-private val BgDeep = Color(0xFF080C14)
-private val BgCard = Color(0xFF0F1624)
-private val BgCardAlt = Color(0xFF111827)
-private val AccentElectric = Color(0xFF4F8EF7)
-private val AccentCitric = Color.hsl(33f, 0.8f, 0.8f)
-private val AccentMint = Color(0xFF34D399)
-private val AccentRed = Color(0xFFFC5C7D)
-private val AccentAmber = Color(0xFFFBBF24)
-private val TextPrimary = Color(0xFFF0F4FF)
-private val TextSecondary = Color(0xFF8B96B0)
-private val TextMuted = Color(0xFF4A5568)
-private val GlowBlue = Color(0x334F8EF7)
-private val GlowMint = Color(0x2234D399)
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable

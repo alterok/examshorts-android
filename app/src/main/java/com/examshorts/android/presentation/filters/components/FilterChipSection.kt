@@ -57,6 +57,7 @@ fun FilterChipSection(
 data class FilterChipItem(
     val id: Long,
     val title: String,
+    val subTitle: String? = null
 )
 
 @Preview(showBackground = true)
