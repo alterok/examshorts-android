@@ -44,7 +44,10 @@ class FeedRepositoryImpl @Inject constructor(
                 cacheMetadataStore
             ),
             pagingSourceFactory = {
-                database.feedDao().randomPagingSource(topicIds)
+                if (topicIds.isEmpty())
+                    database.feedDao().randomPagingSource()
+                else
+                    database.feedDao().randomPagingSource(topicIds)
             }
         ).flow.map { pagingData ->
             pagingData.map { item ->

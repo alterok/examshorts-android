@@ -161,7 +161,6 @@ class FilterViewModel @Inject constructor(
     }
 
 
-
     fun clearError() {
         _uiState.update { it.copy(errorMessage = null) }
     }
@@ -181,25 +180,31 @@ class FilterViewModel @Inject constructor(
 
     private fun refreshCatalog() {
         viewModelScope.launch {
-            runCatching {
-                _uiState.update {
-                    it.copy(
-                        isLoading = true,
-                    )
-                }
 
-                getCatalogUseCase.refresh(forceRefresh = false)
-            }.onFailure { throwable ->
+            _uiState.update {
+                it.copy(
+                    isLoading = true,
+                )
+            }
+
+            getCatalogUseCase.refresh(forceRefresh = false).onFailure { a, b ->
                 _uiState.update {
                     it.copy(
                         isLoading = false,
-                        errorMessage = throwable.message ?: "Unable to fetch catalog",
+                        errorMessage = a.getErrorMessage()
+                    )
+                }
+            }.onSuccess { a, b ->
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        errorMessage = null
                     )
                 }
             }
         }
     }
-
-    private fun Set<Long>.toggle(id: Long): Set<Long> =
-        if (contains(id)) this - id else this + id
 }
+
+private fun Set<Long>.toggle(id: Long): Set<Long> = if (contains(id)) this - id else this + id
+

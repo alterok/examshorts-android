@@ -74,6 +74,12 @@ interface FeedDao {
     @Transaction
     @Query("""
         SELECT * FROM feed f
+        ORDER BY random_position ASC
+    """)
+    fun randomPagingSource(): PagingSource<Int, FeedQuestionWithOptions>
+    @Transaction
+    @Query("""
+        SELECT * FROM feed f
         WHERE f.topic_id IN (:topicIds)
         ORDER BY random_position ASC
     """)

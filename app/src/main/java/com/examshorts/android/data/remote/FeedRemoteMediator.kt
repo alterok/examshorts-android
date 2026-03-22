@@ -95,7 +95,7 @@ class FeedRemoteMediator(
                 val randomIndices = (startIndex..endIndex).shuffled()
 
                 val entities = response.flatMapIndexed { index, item ->
-                    item.topicIds.filter { it in topicIds }.map {
+                    item.topicIds.filter { it in topicIds || topicIds.isEmpty() }.map {
                         FeedEntity(
                             questionId = item.questionId,
                             position = page * state.config.pageSize + index,

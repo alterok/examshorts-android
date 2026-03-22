@@ -1,4 +1,4 @@
-package com.examshorts.android.presentation.components
+package com.examshorts.android.presentation.common
 
 import com.examshorts.android.domain.model.Catalog
 import com.examshorts.android.domain.model.Category

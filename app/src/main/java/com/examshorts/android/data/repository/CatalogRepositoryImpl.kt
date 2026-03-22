@@ -1,6 +1,10 @@
 package com.examshorts.android.data.repository
 
 import androidx.room.withTransaction
+import com.alterok.dataresult.DataResult
+import com.alterok.dataresult.error.ExceptionResultError
+import com.alterok.dataresult.error.NetworkResultError
+import com.alterok.dataresult.wrapInFailureDataResult
 import com.examshorts.android.data.local.dao.CatalogDao
 import com.examshorts.android.data.local.database.AppDatabase
 import com.examshorts.android.data.local.datastore.CacheMetadataStore
@@ -48,38 +52,48 @@ class CatalogRepositoryImpl @Inject constructor(
         }.distinctUntilChanged()
     }
 
-    override suspend fun refreshCatalog(forceRefresh: Boolean) = withContext(Dispatchers.IO) {
-        val lastSyncMillis = cacheMetadataStore.catalogLastSyncMillis.first()
-        if (!forceRefresh && !shouldInvalidate(
-                lastSyncMillis,
-                CATALOG_INVALIDATION_WINDOW_MILLIS
+    override suspend fun refreshCatalog(forceRefresh: Boolean): DataResult<Unit> =
+        withContext(Dispatchers.IO) {
+            val lastSyncMillis = cacheMetadataStore.catalogLastSyncMillis.first()
+            if (!forceRefresh && !shouldInvalidate(
+                    lastSyncMillis,
+                    CATALOG_INVALIDATION_WINDOW_MILLIS
+                )
+            ) {
+                return@withContext DataResult.Success(Unit)
+            }
+
+            val result = runCatching { contentApi.getCatalog() }
+
+            if (result.isFailure) {
+                return@withContext Unit.wrapInFailureDataResult(
+                    ExceptionResultError.Custom(
+                        result.exceptionOrNull()
+                            ?: Throwable("Failed to fetch, Check your internet")
+                    )
+                )
+            }
+
+            val response = result.getOrNull()?.data ?: return@withContext DataResult.Failure(
+                ExceptionResultError.NullTransformation, Unit
             )
-        ) {
-            return@withContext
+
+            database.withTransaction {
+                catalogDao.clearTopics()
+                catalogDao.clearSubjects()
+                catalogDao.clearCourses()
+                catalogDao.clearCategories()
+
+                catalogDao.insertCategories(response.toCategoryEntities())
+                catalogDao.insertCourses(response.toCourseEntities())
+                catalogDao.insertSubjects(response.toSubjectEntities())
+                catalogDao.insertTopics(response.toTopicEntities())
+            }
+
+            cacheMetadataStore.setCatalogLastSyncMillis(System.currentTimeMillis()).let {
+                DataResult.Success(Unit)
+            }
         }
-
-        val result = runCatching { contentApi.getCatalog() }
-
-        if (result.isFailure) {
-            return@withContext
-        }
-
-        val response = result.getOrNull()?.data ?: return@withContext
-
-        database.withTransaction {
-            catalogDao.clearTopics()
-            catalogDao.clearSubjects()
-            catalogDao.clearCourses()
-            catalogDao.clearCategories()
-
-            catalogDao.insertCategories(response.toCategoryEntities())
-            catalogDao.insertCourses(response.toCourseEntities())
-            catalogDao.insertSubjects(response.toSubjectEntities())
-            catalogDao.insertTopics(response.toTopicEntities())
-        }
-
-        cacheMetadataStore.setCatalogLastSyncMillis(System.currentTimeMillis())
-    }
 
     private fun shouldInvalidate(lastSyncMillis: Long, windowMillis: Long): Boolean {
         if (lastSyncMillis <= 0L) return true

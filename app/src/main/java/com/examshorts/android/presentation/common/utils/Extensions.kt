@@ -1,4 +1,4 @@
-package com.examshorts.android.presentation.components.utils
+package com.examshorts.android.presentation.common.utils
 
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color

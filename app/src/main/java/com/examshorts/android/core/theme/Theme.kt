@@ -1,11 +1,9 @@
 package com.examshorts.android.core.theme
 
-import android.graphics.Color.blue
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
 private val DarkColors = ColorScheme(
@@ -66,7 +64,7 @@ fun ExamShortsTheme(
     content: @Composable () -> Unit,
 ) {
     val colorScheme = DarkColors
-    val glowColors = GlowColors(
+    val glowColors = AppColors(
         listOf(
             GlowBlue,
             GlowMint,
@@ -86,26 +84,4 @@ fun ExamShortsTheme(
     }
 }
 
-class GlowColors(
-    val all: List<Color>
-) {
-    val blue = all[0]
-    val mint = all[1]
-    val amber = all[2]
-    val coral = all[3]
-    val sky = all[4]
-
-}
-
-val LocalGlowColors = staticCompositionLocalOf {
-    GlowColors(
-        listOf(
-            GlowBlue,
-            GlowMint,
-            AccentAmber,
-            AccentCoral,
-            AccentSky
-        )
-    )
-}
 

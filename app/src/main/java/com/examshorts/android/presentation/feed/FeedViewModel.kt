@@ -71,7 +71,8 @@ class FeedViewModel @Inject constructor(
         selectedFilters
     ) { _, filters ->
         _uiState.update { it.copy(selectedFilters = filters) }
-        filters }
+        filters
+    }
         .flatMapLatest { filters ->
             resolveTopicIdsUseCase(filters)
         }
@@ -120,7 +121,11 @@ class FeedViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            catalogUseCase.refresh()
+            catalogUseCase.refresh().onSuccess { a, c ->
+                _uiState.update { it.copy(isLoading = false, errorMessage = null) }
+            }.onFailure { a, b ->
+                _uiState.update { it.copy(isLoading = false, errorMessage = a.getErrorMessage()) }
+            }
             _catalogReady.value = true
         }
     }

@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -41,6 +42,7 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme.colorScheme
+import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -69,7 +71,6 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.examshorts.android.core.theme.AccentBlue
-import com.examshorts.android.core.theme.AccentCoral
 import com.examshorts.android.core.theme.AccentMint
 import com.examshorts.android.core.theme.BgCard
 import com.examshorts.android.core.theme.BgDeep
@@ -78,13 +79,15 @@ import com.examshorts.android.core.theme.ExamShortsTheme
 import com.examshorts.android.core.theme.LocalGlowColors
 import com.examshorts.android.core.theme.SurfaceOverlay
 import com.examshorts.android.core.theme.TextMuted
+import com.examshorts.android.core.theme.TextPrimary
+import com.examshorts.android.domain.model.Catalog
 import com.examshorts.android.domain.model.Course
 import com.examshorts.android.domain.model.FeedFilters
 import com.examshorts.android.domain.model.Subject
 import com.examshorts.android.domain.model.Topic
-import com.examshorts.android.presentation.components.PreviewData
-import com.examshorts.android.presentation.components.utils.neonColor
-import com.examshorts.android.presentation.components.utils.thenIf
+import com.examshorts.android.presentation.common.utils.neonColor
+import com.examshorts.android.presentation.common.utils.thenIf
+import com.examshorts.android.presentation.feed.components.states.FeedEmptyState
 import com.examshorts.android.presentation.filters.components.FilterChipItem
 
 @Composable
@@ -132,30 +135,30 @@ fun FilterScreenContent(
     val isCategorySelected = state.selectedFilters.categoryIds.isNotEmpty()
     val isCourseSelected = state.selectedFilters.courseIds.isNotEmpty()
     val canApply = state.selectedFilters.topicIds.isNotEmpty()
-    val canClear = state.selectedFilters.hasAnySelection()
-    val glowColors = LocalGlowColors.current
+    val canClear = state.selectedFilters.hasAnySelection() && state.catalog.categories.isNotEmpty()
+    val glowColors = LocalGlowColors.current.all.first()
     val background = colorScheme.background
 
     Box(
         modifier = modifier
             .fillMaxSize(),
     ) {
-        // Ambient glow at top
+//        // Ambient glow at top
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .drawWithCache {
                     val brush = Brush.verticalGradient(
                         colorStops = arrayOf(
-                            0.0f to glowColors.blue.copy(alpha = 0.2f),
-                            0.15f to glowColors.blue.copy(alpha = 0.1f),
+                            0.0f to glowColors.copy(alpha = 0.2f),
+                            0.15f to glowColors.copy(alpha = 0.1f),
                             0.30f to background,
 
                             0.50f to Color.Black,
 
                             0.70f to background,
-                            0.85f to glowColors.blue.copy(alpha = 0.075f),
-                            1.0f to glowColors.blue.copy(alpha = 0.15f),
+                            0.85f to glowColors.copy(alpha = 0.075f),
+                            1.0f to glowColors.copy(alpha = 0.15f),
                         )
                     )
 
@@ -168,7 +171,6 @@ fun FilterScreenContent(
 
         Column(modifier = Modifier.fillMaxSize()) {
 
-            // ── Top bar ───────────────────────────────────────────────────────
             FilterTopBar(
                 canClear = canClear,
                 canApply = canApply,
@@ -177,72 +179,76 @@ fun FilterScreenContent(
                 onApply = onApply,
             )
 
-            // ── Scrollable body ───────────────────────────────────────────────
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState())
-                    .padding(bottom = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(0.dp),
-            ) {
-                Spacer(Modifier.height(8.dp))
-
-                // Category
-                CategoryCardSection(
-                    stepNumber = 1,
-                    title = "Category",
-                    items = state.catalog.categories.map { FilterChipItem(it.id, it.name) },
-                    selectedIds = state.selectedFilters.categoryIds,
-                    onToggle = onToggleCategory,
-                )
-
-                // Course (animated appearance)
-                AnimatedVisibility(
-                    visible = isCategorySelected,
-                    enter = fadeIn(tween(300)) + expandVertically(
-                        tween(
-                            350,
-                            easing = EaseOutCubic
-                        )
-                    ),
-                    exit = fadeOut(tween(200)) + shrinkVertically(tween(250)),
+            if (state.catalog.categories.isEmpty()) {
+                FeedEmptyState("No filters available", "Check internet and try again later.")
+            }else {
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .verticalScroll(rememberScrollState())
+                        .padding(bottom = 24.dp),
+                    verticalArrangement = Arrangement.spacedBy(0.dp),
                 ) {
-                    CourseCardSection(
-                        stepNumber = 2,
-                        heading = "Course",
-                        items = state.catalog.courses
-                            .filter { it.categoryId in state.selectedFilters.categoryIds }
-                            .map {
-                                FilterChipItem(
-                                    it.id,
-                                    it.name,
-                                    state.catalog.categories.firstOrNull { a -> it.categoryId == a.id }?.name
-                                )
-                            },
-                        selectedIds = state.selectedFilters.courseIds,
-                        onToggle = onToggleCourse,
-                    )
-                }
+                    Spacer(Modifier.height(8.dp))
 
-                // Subjects & Topics (animated appearance)
-                AnimatedVisibility(
-                    visible = isCourseSelected,
-                    enter = fadeIn(tween(300)) + expandVertically(
-                        tween(
-                            400,
-                            easing = EaseOutCubic
-                        )
-                    ),
-                    exit = fadeOut(tween(200)) + shrinkVertically(tween(250)),
-                ) {
-                    SubjectTopicSection(
-                        courses = state.catalog.courses,
-                        subjects = state.catalog.subjects
-                            .filter { it.courseId in state.selectedFilters.courseIds },
-                        allTopics = state.catalog.topics,
-                        selectedTopicIds = state.selectedFilters.topicIds,
-                        onToggleTopic = onToggleTopic,
+                    // Category
+                    CategoryCardSection(
+                        stepNumber = 1,
+                        title = "Category",
+                        items = state.catalog.categories.map { FilterChipItem(it.id, it.name) },
+                        selectedIds = state.selectedFilters.categoryIds,
+                        onToggle = onToggleCategory,
                     )
+
+                    // Course (animated appearance)
+                    AnimatedVisibility(
+                        visible = isCategorySelected,
+                        enter = fadeIn(tween(300)) + expandVertically(
+                            tween(
+                                350,
+                                easing = EaseOutCubic
+                            )
+                        ),
+                        exit = fadeOut(tween(200)) + shrinkVertically(tween(250)),
+                    ) {
+                        CourseCardSection(
+                            stepNumber = 2,
+                            heading = "Course",
+                            items = state.catalog.courses
+                                .filter { it.categoryId in state.selectedFilters.categoryIds }
+                                .map {
+                                    FilterChipItem(
+                                        it.id,
+                                        it.name,
+                                        state.catalog.categories.firstOrNull { a -> it.categoryId == a.id }?.name
+                                    )
+                                },
+                            selectedIds = state.selectedFilters.courseIds,
+                            onToggle = onToggleCourse,
+                        )
+                    }
+
+                    // Subjects & Topics (animated appearance)
+                    AnimatedVisibility(
+                        visible = isCourseSelected,
+                        enter = fadeIn(tween(300)) + expandVertically(
+                            tween(
+                                400,
+                                easing = EaseOutCubic
+                            )
+                        ),
+                        exit = fadeOut(tween(200)) + shrinkVertically(tween(250)),
+                    ) {
+                        SubjectTopicSection(
+                            selectedFilters = state.selectedFilters,
+                            courses = state.catalog.courses,
+                            subjects = state.catalog.subjects
+                                .filter { it.courseId in state.selectedFilters.courseIds },
+                            allTopics = state.catalog.topics,
+                            selectedTopicIds = state.selectedFilters.topicIds,
+                            onToggleTopic = onToggleTopic,
+                        )
+                    }
                 }
             }
 
@@ -256,13 +262,20 @@ fun FilterScreenContent(
             )
         }
 
-        // Snackbar
         SnackbarHost(
             hostState = snackbarHostState,
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = 80.dp),
-        )
+            modifier = Modifier.align(Alignment.BottomCenter),
+        ) { data ->
+            Snackbar(
+                snackbarData = data,
+                containerColor = colorScheme.error,
+                contentColor = TextPrimary,
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier
+                    .padding(16.dp)
+                    .padding(bottom = 48.dp),
+            )
+        }
 
         // Loading overlay
         if (state.isLoading) {
@@ -341,23 +354,20 @@ private fun FilterTopBar(
             }
 
             // Clear text button
-            Box(
+
+            Text(
+                text = "Clear",
+                fontSize = 12.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = colorScheme.error,
                 modifier = Modifier
                     .clip(RoundedCornerShape(20.dp))
                     .alpha(if (canClear) 1f else 0.35f)
-                    .background(SurfaceOverlay)
-                    .border(1.dp, colorScheme.outline, RoundedCornerShape(20.dp))
+                    .background(colorScheme.surfaceContainerHigh)
+                    .border(1.dp, colorScheme.error.copy(0.2f), RoundedCornerShape(20.dp))
                     .clickable(enabled = canClear, onClick = onClearAll)
                     .padding(horizontal = 16.dp, vertical = 4.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = "Clear",
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AccentCoral,
-                )
-            }
+            )
         }
 
         // Divider
@@ -379,9 +389,7 @@ private fun FilterTopBar(
     }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Category card row
-// ─────────────────────────────────────────────────────────────────────────────
+
 @Composable
 private fun CategoryCardSection(
     stepNumber: Int,
@@ -459,7 +467,7 @@ private fun SelectionCard(
     cardIndex: Int,
     onClick: () -> Unit,
 ) {
-    val accent = LocalGlowColors.current.blue
+    val accent = LocalGlowColors.current.all.first()
 
     val borderAlpha by animateFloatAsState(
         targetValue = if (isSelected) 1f else 0.10f,
@@ -560,7 +568,8 @@ private fun SelectionCard(
                     .clip(CircleShape)
                     .thenIf(isSelected) {
                         background(
-                            Brush.radialGradient(listOf(accent.copy(0.7f), accent))
+                            Brush.radialGradient(listOf(accent.copy(0.2f), accent.copy(0.08f)))
+
                         )
                             .border(1.dp, accent.copy(0.8f), CircleShape)
                     }
@@ -577,12 +586,9 @@ private fun SelectionCard(
             }
         }
     }
-
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Shared section header (step dot + title + fading line)
-// ─────────────────────────────────────────────────────────────────────────────
+
 @Composable
 private fun SectionHeader(stepNumber: Int, title: String) {
     Row(
@@ -627,11 +633,10 @@ private fun SectionHeader(stepNumber: Int, title: String) {
     }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Subjects & Topics horizontal scroll section
-// ─────────────────────────────────────────────────────────────────────────────
+
 @Composable
 fun SubjectTopicSection(
+    selectedFilters: FeedFilters,
     courses: List<Course>,
     subjects: List<Subject>,
     allTopics: List<Topic>,
@@ -656,7 +661,14 @@ fun SubjectTopicSection(
             )
         }
 
+        val state = rememberLazyListState()
+
+        LaunchedEffect(selectedFilters.courseIds.size) {
+            state.scrollToItem(0)
+        }
+
         LazyRow(
+            state = state,
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             contentPadding = PaddingValues(horizontal = 16.dp),
         ) {
@@ -685,9 +697,7 @@ fun SubjectTopicSection(
     }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Bottom Action Bar
-// ─────────────────────────────────────────────────────────────────────────────
+
 @Composable
 private fun BottomActionBar(
     canClear: Boolean,
@@ -719,18 +729,18 @@ private fun BottomActionBar(
                 .fillMaxWidth()
                 .background(BgDeep)
                 .navigationBarsPadding()
-                .padding(horizontal = 16.dp, vertical = 14.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                .padding(horizontal = 16.dp, vertical = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             // Topic count pill
             if (selectedCount > 0) {
                 Box(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(20.dp))
+                        .clip(RoundedCornerShape(16.dp))
                         .background(AccentBlue.copy(alpha = 0.12f))
                         .border(1.dp, AccentBlue.copy(alpha = 0.3f), RoundedCornerShape(20.dp))
-                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                        .padding(horizontal = 16.dp, vertical = 4.dp),
                 ) {
                     Text(
                         text = "$selectedCount topic${if (selectedCount != 1) "s" else ""}",
@@ -739,51 +749,59 @@ private fun BottomActionBar(
                         color = AccentBlue,
                     )
                 }
-            } else {
-                Spacer(Modifier.weight(1f))
             }
 
             Spacer(Modifier.weight(1f))
 
+            val c = colorScheme.surfaceContainerHigh
+
             // Apply button
-            Box(
-                modifier = Modifier
+            Row(
+                Modifier
                     .clip(RoundedCornerShape(16.dp))
                     .alpha(if (canApply) 1f else 0.35f)
-                    .background(
-                        if (canApply)
-                            Brush.linearGradient(
-                                colors = listOf(AccentBlue, AccentMint),
-                                start = Offset(0f, 0f),
-                                end = Offset(200f, 0f),
+                    .drawBehind {
+                        val radius = size.width
+
+                        val brush = if (canApply) {
+                            Brush.radialGradient(
+                                colors = listOf(neonColor(5), neonColor(7)),
+                                center = Offset(size.width / 2, size.height / 2),
+                                radius = radius
                             )
-                        else
-                            Brush.linearGradient(listOf(SurfaceOverlay, SurfaceOverlay))
-                    )
-                    .clickable(enabled = canApply, onClick = onApply)
-                    .padding(horizontal = 28.dp, vertical = 13.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    if (canApply) {
-                        Icon(
-                            imageVector = Icons.Rounded.Check,
-                            contentDescription = null,
-                            tint = Color.White,
-                            modifier = Modifier.size(15.dp),
-                        )
+                        } else {
+                            Brush.linearGradient(
+                                listOf(
+                                    c,
+                                    c
+                                )
+                            )
+                        }
+
+                        drawRect(brush = brush)
                     }
-                    Text(
-                        text = "Apply Filters",
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = if (canApply) Color.White else TextMuted,
-                        letterSpacing = 0.2.sp,
+
+                    .clickable(enabled = canApply, onClick = onApply)
+                    .padding(horizontal = 24.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                if (canApply) {
+                    Icon(
+                        imageVector = Icons.Rounded.Check,
+                        contentDescription = null,
+                        tint = Color.White,
+                        modifier = Modifier
+                            .size(16.dp),
                     )
                 }
+                Text(
+                    text = "Apply Filters",
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = if (canApply) Color.White else TextMuted,
+                    letterSpacing = 0.2.sp,
+                )
             }
         }
     }
@@ -972,9 +990,7 @@ fun SubjectTopicCard(
     }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Selection Badge
-// ─────────────────────────────────────────────────────────────────────────────
+
 @Composable
 private fun SelectionBadge(
     count: Int,
@@ -993,10 +1009,7 @@ private fun SelectionBadge(
             .size(28.dp)
             .clip(CircleShape)
             .background(
-                if (isAll)
-                    Brush.radialGradient(listOf(accent, accent.copy(0.7f)))
-                else
-                    Brush.radialGradient(listOf(accent.copy(0.2f), accent.copy(0.08f)))
+                Brush.radialGradient(listOf(accent.copy(0.2f), accent.copy(0.08f)))
             )
             .border(1.dp, accent.copy(if (isAll) 0.8f else 0.4f), CircleShape),
         contentAlignment = Alignment.Center,
@@ -1019,9 +1032,7 @@ private fun SelectionBadge(
     }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Topic Chip
-// ─────────────────────────────────────────────────────────────────────────────
+
 @Composable
 private fun TopicChip(
     label: String,
@@ -1089,9 +1100,7 @@ private fun TopicChip(
     }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Preview
-// ─────────────────────────────────────────────────────────────────────────────
+
 @Preview(showBackground = true, heightDp = 900, uiMode = UI_MODE_NIGHT_YES)
 @Composable
 private fun FilterScreenContentPreview() {
@@ -1099,7 +1108,7 @@ private fun FilterScreenContentPreview() {
         FilterScreenContent(
             state = FilterUiState(
                 isLoading = false,
-                catalog = PreviewData.sampleCatalog,
+                catalog = Catalog(emptyList()),
                 selectedFilters = FeedFilters(
                     categoryIds = setOf(1),
                     courseIds = setOf(101),
