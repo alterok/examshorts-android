@@ -114,7 +114,7 @@ fun FeedContent(
                         FeedLoadingState()
                     }
 
-                    pagingItems.itemSnapshotList.isEmpty() -> {
+                    pagingItems.itemSnapshotList.isEmpty() && !(state.isLoading)-> {
                         FeedEmptyState("No questions yet", "Try changing your filters or refresh.")
                     }
 

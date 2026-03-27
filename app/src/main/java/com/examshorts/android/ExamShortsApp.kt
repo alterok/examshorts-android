@@ -1,13 +1,11 @@
 package com.examshorts.android
 
 import android.app.Application
-import com.alterok.logutils.LogUtils
 import com.alterok.logutils.LogUtils.setLogging
 import dagger.hilt.android.HiltAndroidApp
 
 @HiltAndroidApp
-class ExamShortsApp : Application(){
-
+class ExamShortsApp : Application() {
     override fun onCreate() {
         super.onCreate()
 

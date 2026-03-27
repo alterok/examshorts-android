@@ -20,7 +20,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 
 private const val TAG = "FeedRemoteMediator"
-private const val CACHE_TIMEOUT_MILLIS = 5 * 60 * 1000L // 5 minutes
 
 @OptIn(ExperimentalPagingApi::class)
 class FeedRemoteMediator(
@@ -35,10 +34,19 @@ class FeedRemoteMediator(
         val lastTopicIds =
             lastTopicsStr?.split(",")?.mapNotNull { it.toLongOrNull() } ?: emptyList()
 
-        return if (lastTopicIds.isEmpty() || isCacheStale() || !lastTopicIds.containsAll(topicIds)) {
+        return if (lastTopicIds.isEmpty() || isCacheStale() || isFeedEmpty() || !lastTopicIds.containsAll(
+                topicIds
+            )
+        ) {
             InitializeAction.LAUNCH_INITIAL_REFRESH
         } else {
             InitializeAction.SKIP_INITIAL_REFRESH
+        }
+    }
+
+    private suspend fun isFeedEmpty(): Boolean {
+        return withContext(Dispatchers.IO) {
+            return@withContext database.feedDao().getLastPositionItem() == null
         }
     }
 
@@ -68,7 +76,8 @@ class FeedRemoteMediator(
                 return MediatorResult.Success(true)
             }
         }
-        Log.i(TAG, "fetching...:page=$page")
+
+        LogUtils.i(TAG, "fetching...:page=$page")
 
         return try {
 
@@ -130,6 +139,6 @@ class FeedRemoteMediator(
 
     suspend fun isCacheStale(): Boolean {
         val lastSync = cacheMetadataStore.feedLastSyncMillis.first()
-        return (System.currentTimeMillis() - lastSync) > CACHE_TIMEOUT_MILLIS
+        return (System.currentTimeMillis() - lastSync) > CacheMetadataStore.CACHE_TIMEOUT_MILLIS
     }
 }

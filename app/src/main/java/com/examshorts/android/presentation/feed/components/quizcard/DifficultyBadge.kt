@@ -14,21 +14,31 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.examshorts.android.core.theme.AccentAmber
 import com.examshorts.android.core.theme.AccentMint
 import com.examshorts.android.core.theme.AccentRed
+import com.examshorts.android.domain.model.Difficulty
 
+data class DifficultyUi(
+    val label: String,
+    val color: Color
+)
+
+fun Difficulty.toUi(): DifficultyUi = when (this) {
+    Difficulty.EASY -> DifficultyUi("Easy", AccentMint)
+    Difficulty.MEDIUM -> DifficultyUi("Med", AccentAmber)
+    Difficulty.HARD -> DifficultyUi("Hard", AccentRed)
+}
 
 @Composable
-fun DifficultyBadge(level: String) {
-    val (color, label) = when (level.lowercase()) {
-        "easy" -> AccentMint to "Easy"
-        "hard" -> AccentRed to "Hard"
-        else -> AccentAmber to "Med"
-    }
+fun DifficultyBadge(difficultyUi: DifficultyUi) {
+    val color = difficultyUi.color
+    val label = difficultyUi.label
+
     Row(
         modifier = Modifier
             .clip(RoundedCornerShape(10.dp))

@@ -30,7 +30,7 @@ import com.examshorts.android.data.local.entity.TopicQuestionCrossRef
         FeedEntity::class,
         QuestionAttemptEntity::class
     ],
-    version = 6,
+    version = 7,
     exportSchema = false,
 )
 @TypeConverters(RoomConverters::class)

@@ -30,6 +30,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import kotlin.collections.get
+import kotlin.random.Random
 
 private const val TAG = "FeedViewModel"
 
@@ -44,6 +45,7 @@ class FeedViewModel @Inject constructor(
     attemptUseCase: ObserveAttemptUseCase,
     observeFiltersUseCase: ObserveFiltersUseCase
 ) : ViewModel() {
+    private val sessionSeed = Random(System.currentTimeMillis()).nextInt()
 
     private val selectedFilters = observeFiltersUseCase()
         .stateIn(
@@ -113,7 +115,8 @@ class FeedViewModel @Inject constructor(
                                 courseName = course?.name,
                                 subjectName = subject?.name,
                                 topics = qTopics,
-                                attempt = attemptsMap[q.questionId]
+                                attempt = attemptsMap[q.questionId],
+                                options = q.options.shuffled(Random(sessionSeed + q.questionId))
                             )
                         }
                 }

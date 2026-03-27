@@ -28,12 +28,18 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.AndroidUiModes.UI_MODE_NIGHT_YES
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.examshorts.android.core.theme.AccentMint
 import com.examshorts.android.core.theme.AccentRed
+import com.examshorts.android.core.theme.ExamShortsTheme
 import com.examshorts.android.core.theme.TextMuted
 import com.examshorts.android.core.theme.TextPrimary
+import com.examshorts.android.presentation.common.components.shimmer
+import com.examshorts.android.presentation.common.utils.thenIf
 
 
 enum class OptionState { Default, Selected, Correct, Wrong, Dimmed }
@@ -150,10 +156,27 @@ fun OptionItem(
             text = text,
             color = textColor,
             fontSize = 14.sp,
+            maxLines = 3,
+            overflow = TextOverflow.Ellipsis,
             fontWeight = if (state == OptionState.Correct || state == OptionState.Wrong)
                 FontWeight.SemiBold else FontWeight.Normal,
             lineHeight = 20.sp,
             modifier = Modifier.weight(1f),
         )
+    }
+}
+
+@Preview(showBackground = false, uiMode = UI_MODE_NIGHT_YES)
+@Composable
+fun PreviewOptionItem(){
+    ExamShortsTheme {
+        OptionItem(
+            label = "A",
+            text = "Question is here",
+            state = OptionState.Selected,
+            accent = Color.Magenta
+        ) {
+
+        }
     }
 }

@@ -18,13 +18,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.examshorts.android.domain.model.Difficulty
 
 
 @Composable
 fun QuizHeader(
     questionNumber: Int,
     subject: String,
-    difficulty: String?,
+    difficulty: Difficulty,
     accent: Color,
 ) {
     Row(
@@ -51,9 +52,7 @@ fun QuizHeader(
 
 
         // Difficulty
-        if (difficulty != null) {
-            DifficultyBadge(level = difficulty)
-        }
+        DifficultyBadge(difficultyUi = difficulty.toUi())
 
         Spacer(Modifier.weight(1f))
 

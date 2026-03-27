@@ -11,6 +11,7 @@ import com.examshorts.android.core.network.TokenStorage
 import com.examshorts.android.data.remote.api.AuthApi
 import com.examshorts.android.data.remote.api.ContentApi
 import com.examshorts.android.data.remote.api.FeedApi
+import com.examshorts.android.data.remote.api.RemoteConfigApi
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import dagger.Module
 import dagger.Provides
@@ -29,10 +30,6 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
 
-// -------------------------
-// JSON
-// -------------------------
-
     @Provides
     @Singleton
     fun provideJson(): Json =
@@ -40,10 +37,6 @@ object NetworkModule {
             ignoreUnknownKeys = true
             explicitNulls = false
         }
-
-// -------------------------
-// Encrypted SharedPrefs
-// -------------------------
 
     @Provides
     @Singleton
@@ -64,9 +57,6 @@ object NetworkModule {
         )
     }
 
-// -------------------------
-// Token Storage
-// -------------------------
 
     @Provides
     @Singleton
@@ -79,9 +69,6 @@ object NetworkModule {
             json = json
         )
 
-// -------------------------
-// Logging Interceptor
-// -------------------------
 
     @Provides
     @Singleton
@@ -96,10 +83,6 @@ object NetworkModule {
         }
     }
 
-// -------------------------
-// AUTH OKHTTP (NO AUTHENTICATOR)
-// Used for login / refresh
-// -------------------------
 
     @Provides
     @Singleton
@@ -113,9 +96,6 @@ object NetworkModule {
             .build()
     }
 
-// -------------------------
-// AUTH RETROFIT
-// -------------------------
 
     @Provides
     @Singleton
@@ -134,20 +114,6 @@ object NetworkModule {
             .build()
     }
 
-// -------------------------
-// AUTH API
-// -------------------------
-
-    @Provides
-    @Singleton
-    fun provideAuthApi(
-        @Named("authRetrofit") retrofit: Retrofit
-    ): AuthApi =
-        retrofit.create(AuthApi::class.java)
-
-// -------------------------
-// TOKEN AUTHENTICATOR
-// -------------------------
 
     @Provides
     @Singleton
@@ -160,9 +126,6 @@ object NetworkModule {
             tokenStorage = tokenStorage
         )
 
-// -------------------------
-// MAIN OKHTTP (WITH AUTH)
-// -------------------------
 
     @Provides
     @Singleton
@@ -179,9 +142,6 @@ object NetworkModule {
             .build()
     }
 
-// -------------------------
-// MAIN RETROFIT (WITH AUTH)
-// -------------------------
 
     @Provides
     @Singleton
@@ -199,9 +159,6 @@ object NetworkModule {
             .build()
     }
 
-// -------------------------
-// PUBLIC OKHTTP (NO AUTH)
-// -------------------------
 
     @Provides
     @Singleton
@@ -213,10 +170,6 @@ object NetworkModule {
             .addInterceptor(logging)
             .build()
     }
-
-// -------------------------
-// PUBLIC RETROFIT (NO AUTH)
-// -------------------------
 
     @Provides
     @Singleton
@@ -234,23 +187,29 @@ object NetworkModule {
             .build()
     }
 
-// -------------------------
-// PUBLIC APIs
-// -------------------------
+
+    @Provides
+    @Singleton
+    fun provideAuthApi(
+        @Named("authRetrofit") retrofit: Retrofit
+    ): AuthApi =
+        retrofit.create(AuthApi::class.java)
 
     @Provides
     @Singleton
     fun provideContentApi(
         @Named("publicRetrofit") retrofit: Retrofit
-    ): ContentApi =
-        retrofit.create(ContentApi::class.java)
+    ): ContentApi = retrofit.create(ContentApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideRemoteConfigApi(
+        @Named("publicRetrofit") retrofit: Retrofit
+    ): RemoteConfigApi = retrofit.create(RemoteConfigApi::class.java)
 
     @Provides
     @Singleton
     fun provideFeedApi(
         @Named("publicRetrofit") retrofit: Retrofit
-    ): FeedApi =
-        retrofit.create(FeedApi::class.java)
-
-
+    ): FeedApi = retrofit.create(FeedApi::class.java)
 }

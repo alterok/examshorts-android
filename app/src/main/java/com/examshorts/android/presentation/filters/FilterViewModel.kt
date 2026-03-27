@@ -86,17 +86,19 @@ class FilterViewModel @Inject constructor(
             val newCourses = state.selectedFilters.courseIds.toggle(id)
             val isSelected = newCourses.contains(id)
 
+
+            val subjectIds = catalog.subjectIdsByCourseIds(setOf(id))
+            val topicIds = catalog.topicIdsBySubjectIds(subjectIds)
+
             if (isSelected) {
                 state.copy(
                     selectedFilters = state.selectedFilters.copy(
-                        courseIds = newCourses
+                        courseIds = newCourses,
+                        subjectIds = state.selectedFilters.subjectIds + subjectIds,
+                        topicIds = state.selectedFilters.topicIds + topicIds
                     )
                 )
             } else {
-
-                val subjectIds = catalog.subjectIdsByCourseIds(setOf(id))
-
-                val topicIds = catalog.topicIdsBySubjectIds(subjectIds)
 
                 state.copy(
                     selectedFilters = state.selectedFilters.copy(

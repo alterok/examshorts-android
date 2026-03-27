@@ -1,11 +1,14 @@
 package com.examshorts.android.presentation.common.utils
 
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Modifier.Companion.then
 import androidx.compose.ui.graphics.Color
 import androidx.core.graphics.ColorUtils
 import kotlin.math.abs
 
-fun Modifier.thenIf(flag: Boolean, then: Modifier.() -> Modifier): Modifier {
+@Composable
+fun Modifier.thenIf(flag: Boolean, then: @Composable Modifier.() -> Modifier): Modifier {
     return if (flag)
         then()
     else
@@ -17,8 +20,8 @@ fun neonColor(seed: Int): Color {
 
     val hue = (seed * 137.508f) % 360f
 
-    val saturation = 0.85f
-    val lightness = 0.60f
+    val saturation = 0.75f
+    val lightness = 0.50f
 
     hsl[0] = abs(hue)
     hsl[1] = saturation

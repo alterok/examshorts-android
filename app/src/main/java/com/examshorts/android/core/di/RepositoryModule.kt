@@ -5,11 +5,13 @@ import com.examshorts.android.data.repository.CatalogRepositoryImpl
 import com.examshorts.android.data.repository.FeedRepositoryImpl
 import com.examshorts.android.data.repository.FilterRepositoryImpl
 import com.examshorts.android.data.repository.QuestionTopicRepositoryImpl
+import com.examshorts.android.data.repository.RemoteConfigRepositoryImpl
 import com.examshorts.android.domain.repository.AttemptRepository
 import com.examshorts.android.domain.repository.CatalogRepository
 import com.examshorts.android.domain.repository.FeedRepository
 import com.examshorts.android.domain.repository.FilterRepository
 import com.examshorts.android.domain.repository.QuestionTopicRepository
+import com.examshorts.android.domain.repository.RemoteConfigRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -39,4 +41,8 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindAttemptRepository(impl: AttemptRepositoryImpl): AttemptRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindRemoteConfigRepository(impl: RemoteConfigRepositoryImpl): RemoteConfigRepository
 }

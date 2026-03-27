@@ -1,7 +1,9 @@
 package com.examshorts.android.presentation.feed.components.quizcard
 
+import android.util.Log
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -26,15 +28,18 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.examshorts.android.core.theme.TextSecondary
+import com.examshorts.android.presentation.common.components.shimmer
+import com.examshorts.android.presentation.common.utils.thenIf
 
 
 @Composable
-fun ExplanationChip(text: String, accent: Color) {
-    var expanded by remember { mutableStateOf(true) }
+fun ExplanationChip(text: String, accent: Color, correctSelection: Boolean) {
+
+    var expanded by remember { mutableStateOf(!correctSelection) }
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -49,9 +54,12 @@ fun ExplanationChip(text: String, accent: Color) {
             )
             .border(
                 1.dp,
-                accent.copy(alpha = 0.25f),
+                accent.copy(if (expanded) 0.5f else 0.25f),
                 RoundedCornerShape(16.dp),
             )
+            .thenIf(!expanded) {
+                shimmer(shimmerColor = accent)
+            }
             .clickable { expanded = !expanded }
             .padding(14.dp)
             .animateContentSize(),
@@ -81,14 +89,30 @@ fun ExplanationChip(text: String, accent: Color) {
                 fontSize = 11.sp,
             )
         }
+
+        var isOverflowing by remember { mutableStateOf(false) }
         if (expanded) {
+
             Text(
                 text = text,
                 color = TextSecondary,
                 fontSize = 13.sp,
                 lineHeight = 20.sp,
-                maxLines = 5,
-                overflow = TextOverflow.Ellipsis
+                maxLines = if (isOverflowing) 1 else 5,
+                onTextLayout = { result ->
+
+                    if (!isOverflowing && result.didOverflowHeight) {
+                        isOverflowing = true
+                    }
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .then(
+                        if (isOverflowing) {
+                            Modifier.basicMarquee(velocity = 45.dp)
+                        } else Modifier
+                    )
+                    .animateContentSize(),
             )
         }
     }

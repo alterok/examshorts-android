@@ -13,7 +13,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -26,6 +28,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -42,14 +45,14 @@ import kotlin.math.abs
 
 
 @Composable
-fun QuizFeedCard(
+fun FeedQuizCard(
     question: Question,
     pageIndex: Int,
     pageOffset: Float,
     modifier: Modifier = Modifier,
     onOptionSelected: (Long, QuestionOption) -> Unit
 ) {
-    var selectedOptionId = question.attempt?.selectedOptionId
+    val selectedOptionId = question.attempt?.selectedOptionId
     var isRevealed by remember(question.questionId) { mutableStateOf(question.attempt != null) }
 
     val scope = rememberCoroutineScope()
@@ -92,6 +95,7 @@ fun QuizFeedCard(
             )
             .animateContentSize(),
     ) {
+
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -102,11 +106,11 @@ fun QuizFeedCard(
             QuizHeader(
                 questionNumber = pageIndex + 1,
                 subject = question.courseName?.plus(" • ${question.subjectName}") ?: "General",
-                difficulty = question.difficulty.name,
+                difficulty = question.difficulty,
                 accent = accent,
             )
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
             Text(
                 text = question.text,
@@ -119,7 +123,7 @@ fun QuizFeedCard(
                 modifier = Modifier.fillMaxWidth(),
             )
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
             //options
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -155,6 +159,7 @@ fun QuizFeedCard(
                 ExplanationChip(
                     text = question.explanation,
                     accent = accent,
+                    correctSelection = question.attempt?.isCorrect ?: false
                 )
             }
         }

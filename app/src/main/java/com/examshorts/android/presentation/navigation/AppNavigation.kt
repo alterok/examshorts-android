@@ -12,11 +12,14 @@ import com.examshorts.android.presentation.filters.FilterScreen
 fun AppNavigation() {
     val backStack = remember { mutableStateListOf<AppDestination>(AppDestination.Feed) }
 
-    val onBack = {
-        if (backStack.size > 1) {
-            backStack.removeAt(backStack.lastIndex)
+    val onBack = remember {
+        {
+            if (backStack.size > 1) {
+                backStack.removeAt(backStack.lastIndex)
+            }
         }
     }
+
     NavDisplay(
         backStack = backStack,
         onBack = onBack,
