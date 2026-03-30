@@ -16,7 +16,7 @@ data class QuestionEntity(
     val explanation: String,
     @ColumnInfo("imageUrl")
     val imageUrl: String?,
-    @ColumnInfo("solvingTimeSec")
+    @ColumnInfo("solving_time_sec")
     val solvingTimeSec: Int,
     @ColumnInfo(name = "difficulty")
     val difficulty: Difficulty

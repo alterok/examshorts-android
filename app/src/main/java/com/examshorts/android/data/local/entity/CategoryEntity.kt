@@ -14,6 +14,6 @@ data class CategoryEntity(
     val name: String,
     @ColumnInfo("description")
     val description: String?,
-    @ColumnInfo("displayOrder")
+    @ColumnInfo("display_order")
     val displayOrder: Int,
 )

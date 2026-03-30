@@ -14,6 +14,7 @@ import com.examshorts.android.data.mapper.toCourseEntities
 import com.examshorts.android.data.mapper.toSubjectEntities
 import com.examshorts.android.data.mapper.toTopicEntities
 import com.examshorts.android.data.remote.api.ContentApi
+import com.examshorts.android.domain.config.CacheConfig
 import com.examshorts.android.domain.model.Catalog
 import com.examshorts.android.domain.repository.CatalogRepository
 import kotlinx.coroutines.Dispatchers
@@ -34,6 +35,7 @@ class CatalogRepositoryImpl @Inject constructor(
     private val catalogDao: CatalogDao,
     private val database: AppDatabase,
     private val cacheMetadataStore: CacheMetadataStore,
+    private val cacheConfig: CacheConfig
 ) : CatalogRepository {
 
     override fun observeCatalog(): Flow<Catalog> {
@@ -57,7 +59,7 @@ class CatalogRepositoryImpl @Inject constructor(
             val lastSyncMillis = cacheMetadataStore.catalogLastSyncMillis.first()
             if (!forceRefresh && !shouldInvalidate(
                     lastSyncMillis,
-                    CATALOG_INVALIDATION_WINDOW_MILLIS
+                    cacheConfig.catalogCacheInvalidationMillis
                 )
             ) {
                 return@withContext DataResult.Success(Unit)
@@ -98,9 +100,5 @@ class CatalogRepositoryImpl @Inject constructor(
     private fun shouldInvalidate(lastSyncMillis: Long, windowMillis: Long): Boolean {
         if (lastSyncMillis <= 0L) return true
         return System.currentTimeMillis() - lastSyncMillis >= windowMillis
-    }
-
-    private companion object {
-        val CATALOG_INVALIDATION_WINDOW_MILLIS = Duration.ofMinutes(1).toMillis()
     }
 }

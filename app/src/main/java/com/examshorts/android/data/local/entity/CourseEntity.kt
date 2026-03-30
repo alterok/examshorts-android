@@ -26,7 +26,7 @@ data class CourseEntity(
     val name: String,
     @ColumnInfo("description")
     val description: String?,
-    @ColumnInfo("displayOrder")
+    @ColumnInfo("display_order")
     val displayOrder: Int,
     @ColumnInfo(name = "category_id")
     val categoryId: Long

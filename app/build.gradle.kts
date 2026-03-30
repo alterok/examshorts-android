@@ -4,7 +4,7 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.hilt)
-    alias(libs.plugins.kotlin.kapt)
+    alias(libs.plugins.kotlin.ksp)
 }
 
 android {
@@ -14,29 +14,52 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.examshorts.app"
+        applicationId = "com.examshorts.android"
         minSdk = 29
         targetSdk = 36
         versionCode = 1
-        versionName = "1.0.0"
+        versionName = "1.0.0-beta"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+
     buildTypes {
         debug {
             isMinifyEnabled = false
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
-            )
+
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+
+            resValue("string", "app_name", "ExamShorts-Debug")
         }
+
         release {
             isMinifyEnabled = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+        }
+    }
+
+    flavorDimensions += "env"
+
+    productFlavors {
+        create("dev") {
+            dimension = "env"
+
+            buildConfigField("String", "API_BASE_URL", "\"http://192.168.1.106:8080/\"")
+            buildConfigField("Long", "CACHE_INVALIDATION_MILLIS_CATALOG", "${1 * 60 * 1000}L")
+            buildConfigField("Long", "CACHE_INVALIDATION_MILLIS_FEED", "${1 * 60 * 1000}L")
+        }
+
+        create("prod") {
+            dimension = "env"
+
+            buildConfigField("String", "API_BASE_URL", "\"https://examshorts.hostedon.top/\"")
+            buildConfigField("Long", "CACHE_INVALIDATION_MILLIS_CATALOG", "${3 * 60 * 60 * 1000}L") //Hours
+            buildConfigField("Long", "CACHE_INVALIDATION_MILLIS_FEED", "${60 * 60 * 1000}L") //Hours
         }
     }
 
@@ -48,20 +71,6 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
-    }
-
-    flavorDimensions += "env"
-
-    productFlavors {
-        create("dev") {
-            dimension = "env"
-            buildConfigField("String", "API_BASE_URL", "\"http://192.168.1.105:8080/\"")
-        }
-
-        create("prod") {
-            dimension = "env"
-            buildConfigField("String", "API_BASE_URL", "\"https://examshorts.hostedon.top/\"")
-        }
     }
 }
 
@@ -97,8 +106,8 @@ dependencies {
 
     // DI
     implementation(libs.hilt.android)
-    kapt(libs.hilt.compiler)
-    kapt(libs.kotlin.metadata.jvm)
+    ksp(libs.hilt.compiler)
+    ksp(libs.kotlin.metadata.jvm)
     implementation(libs.androidx.hilt.navigation.compose)
 
     // Networking / Serialization
@@ -109,19 +118,19 @@ dependencies {
     implementation(libs.retrofit.kotlinx.serialization)
 
     // Storage / Paging / Media
-    implementation(libs.androidx.security.crypto)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.paging.runtime)
     implementation(libs.androidx.paging.compose)
-    implementation("androidx.room:room-paging:2.7.2")
+    implementation(libs.androidx.room.paging)
     implementation(libs.coil.compose)
     implementation(libs.dataResult)
-    implementation("com.github.alterok:LogUtils:2.3.5")
 
-    // Room (kept for later caching/offline)
+    implementation(libs.logutils)
+
+    // Room
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
-    kapt(libs.androidx.room.compiler)
+    ksp(libs.androidx.room.compiler)
 
     // Tests
     testImplementation(libs.junit)

@@ -9,6 +9,7 @@ import com.examshorts.android.data.local.database.AppDatabase
 import com.examshorts.android.data.local.datastore.CacheMetadataStore
 import com.examshorts.android.data.remote.FeedRemoteMediator
 import com.examshorts.android.data.remote.api.FeedApi
+import com.examshorts.android.domain.config.CacheConfig
 import com.examshorts.android.domain.model.Question
 import com.examshorts.android.domain.model.QuestionOption
 import com.examshorts.android.domain.repository.FeedRepository
@@ -25,7 +26,8 @@ private const val TAG = "FeedRepositoryImpl"
 class FeedRepositoryImpl @Inject constructor(
     private val feedApi: FeedApi,
     private val database: AppDatabase,
-    private val cacheMetadataStore: CacheMetadataStore
+    private val cacheMetadataStore: CacheMetadataStore,
+    private val cacheConfig: CacheConfig
 ) : FeedRepository {
 
     @OptIn(ExperimentalPagingApi::class)
@@ -41,7 +43,8 @@ class FeedRepositoryImpl @Inject constructor(
                 topicIds,
                 feedApi,
                 database,
-                cacheMetadataStore
+                cacheMetadataStore,
+                cacheConfig
             ),
             pagingSourceFactory = {
                 if (topicIds.isEmpty())

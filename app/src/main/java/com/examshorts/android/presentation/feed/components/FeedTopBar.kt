@@ -3,6 +3,7 @@ package com.examshorts.android.presentation.feed.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -29,11 +30,14 @@ import androidx.compose.ui.tooling.preview.AndroidUiModes.UI_MODE_NIGHT_YES
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.examshorts.android.BuildConfig
 import com.examshorts.android.core.theme.AccentBlue
 import com.examshorts.android.core.theme.AccentElectric
 import com.examshorts.android.core.theme.AccentViolet
 import com.examshorts.android.core.theme.TextPrimary
 import com.examshorts.android.core.theme.TextSecondary
+import com.examshorts.android.core.theme.shapes
+import com.examshorts.android.presentation.common.components.shimmer
 
 
 @Composable
@@ -52,7 +56,7 @@ fun FeedTopBar(
         Box(
             modifier = Modifier
                 .size(36.dp)
-                .clip(RoundedCornerShape(12.dp))
+                .clip(shapes.small)
                 .background(
                     Brush.linearGradient(
                         colors = listOf(AccentBlue, AccentViolet),
@@ -71,13 +75,30 @@ fun FeedTopBar(
         Spacer(modifier = Modifier.width(12.dp))
 
         Column {
-            Text(
-                text = "ExamShorts",
-                color = TextPrimary,
-                fontWeight = FontWeight.ExtraBold,
-                fontSize = 18.sp,
-                letterSpacing = 0.sp,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+
+                Text(
+                    text = "ExamShorts",
+                    color = TextPrimary,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 18.sp,
+                    letterSpacing = 0.sp,
+                )
+
+                if (BuildConfig.FLAVOR != "prod") {
+                    Text(
+                        text = BuildConfig.FLAVOR.uppercase(),
+                        fontSize = 10.sp,
+                        color = Color.White,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier
+                            .clip(shapes.extraSmall)
+                            .background(Color.Red.copy(0.75f), shape = shapes.extraSmall)
+                            .shimmer(durationMillis = 1500)
+                            .padding(horizontal = 4.dp, vertical = 2.dp)
+                    )
+                }
+            }
             Text(
                 text = "Just swipe up to learn",
                 color = TextSecondary,
@@ -148,6 +169,6 @@ fun FeedTopBar(
 
 @Preview(showBackground = true, uiMode = UI_MODE_NIGHT_YES)
 @Composable
-fun PreviewFeedTopBar(){
+fun PreviewFeedTopBar() {
     FeedTopBar({}) { }
 }

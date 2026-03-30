@@ -1,8 +1,8 @@
 package com.examshorts.android.core.di
 
 import android.content.Context
-import androidx.security.crypto.EncryptedSharedPreferences
-import androidx.security.crypto.MasterKey
+import android.content.Context.MODE_PRIVATE
+import android.content.SharedPreferences
 import com.examshorts.android.BuildConfig
 import com.examshorts.android.core.network.AuthInterceptor
 import com.examshorts.android.core.network.EncryptedPrefsTokenStorage
@@ -40,21 +40,10 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideEncryptedPrefs(
+    fun providePrefs(
         @ApplicationContext context: Context
-    ): android.content.SharedPreferences {
-
-        val masterKey = MasterKey.Builder(context)
-            .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
-            .build()
-
-        return EncryptedSharedPreferences.create(
-            context,
-            "examshorts.secure.prefs",
-            masterKey,
-            EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-            EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
-        )
+    ): SharedPreferences {
+        return context.getSharedPreferences("examshorts.secure.prefs", MODE_PRIVATE)
     }
 
 
@@ -75,8 +64,7 @@ object NetworkModule {
     fun provideLoggingInterceptor(): HttpLoggingInterceptor {
 
         return HttpLoggingInterceptor().apply {
-            level =
-                if (BuildConfig.DEBUG)
+            level = if (BuildConfig.DEBUG)
                     HttpLoggingInterceptor.Level.BODY
                 else
                     HttpLoggingInterceptor.Level.NONE

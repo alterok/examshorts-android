@@ -13,16 +13,16 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface CatalogDao {
-    @Query("SELECT * FROM categories ORDER BY displayOrder ASC, name ASC")
+    @Query("SELECT * FROM categories ORDER BY display_order ASC, name ASC")
     fun observeCategories(): Flow<List<CategoryEntity>>
 
-    @Query("SELECT * FROM courses ORDER BY displayOrder ASC, name ASC")
+    @Query("SELECT * FROM courses ORDER BY display_order ASC, name ASC")
     fun observeCourses(): Flow<List<CourseEntity>>
 
-    @Query("SELECT * FROM subjects ORDER BY displayOrder ASC, name ASC")
+    @Query("SELECT * FROM subjects ORDER BY display_order ASC, name ASC")
     fun observeSubjects(): Flow<List<SubjectEntity>>
 
-    @Query("SELECT * FROM topics ORDER BY displayOrder ASC, name ASC")
+    @Query("SELECT * FROM topics ORDER BY display_order ASC, name ASC")
     fun observeTopics(): Flow<List<TopicEntity>>
 
     @Upsert

@@ -15,6 +15,7 @@ import com.examshorts.android.data.mapper.toOptionEntities
 import com.examshorts.android.data.mapper.toQuestionEntities
 import com.examshorts.android.data.mapper.toTopicCrossRefs
 import com.examshorts.android.data.remote.api.FeedApi
+import com.examshorts.android.domain.config.CacheConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
@@ -26,7 +27,8 @@ class FeedRemoteMediator(
     private val topicIds: List<Long>,
     private val api: FeedApi,
     private val database: AppDatabase,
-    private val cacheMetadataStore: CacheMetadataStore
+    private val cacheMetadataStore: CacheMetadataStore,
+    private val cacheConfig: CacheConfig
 ) : RemoteMediator<Int, FeedQuestionWithOptions>() {
 
     override suspend fun initialize(): InitializeAction {
@@ -139,6 +141,6 @@ class FeedRemoteMediator(
 
     suspend fun isCacheStale(): Boolean {
         val lastSync = cacheMetadataStore.feedLastSyncMillis.first()
-        return (System.currentTimeMillis() - lastSync) > CacheMetadataStore.CACHE_TIMEOUT_MILLIS
+        return (System.currentTimeMillis() - lastSync) > cacheConfig.feedCacheInvalidationMillis
     }
 }
