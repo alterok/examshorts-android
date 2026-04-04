@@ -65,23 +65,31 @@ interface FeedDao {
 
     @Transaction
     @Query(""" 
-        SELECT * FROM feed f
-        WHERE f.topic_id IN (:topicIds)
+        SELECT DISTINCT * FROM feed f
         ORDER BY position ASC
     """)
-    fun pagingSource(topicIds: List<Long>): PagingSource<Int, FeedQuestionWithOptions>
+    fun pagingSource(): PagingSource<Int, FeedQuestionWithOptions>
 
     @Transaction
     @Query("""
         SELECT * FROM feed f
-        ORDER BY random_position ASC
+        WHERE f.question_id IN (
+            SELECT DISTINCT tq.question_id
+            FROM topic_question tq
+        )
+        ORDER BY f.random_position ASC
     """)
     fun randomPagingSource(): PagingSource<Int, FeedQuestionWithOptions>
+
     @Transaction
     @Query("""
         SELECT * FROM feed f
-        WHERE f.topic_id IN (:topicIds)
-        ORDER BY random_position ASC
+        WHERE f.question_id IN (
+            SELECT DISTINCT tq.question_id
+            FROM topic_question tq
+            WHERE tq.topic_id IN (:topicIds)
+        )
+        ORDER BY f.random_position ASC
     """)
     fun randomPagingSource(topicIds: List<Long>): PagingSource<Int, FeedQuestionWithOptions>
 }

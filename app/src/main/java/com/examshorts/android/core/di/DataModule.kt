@@ -12,6 +12,7 @@ import com.examshorts.android.data.local.dao.QuestionAttemptDao
 import com.examshorts.android.data.local.dao.QuestionDao
 import com.examshorts.android.data.local.dao.TopicDao
 import com.examshorts.android.data.local.database.AppDatabase
+import com.examshorts.android.data.local.database.migration.MIGRATION_1_2
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -32,7 +33,8 @@ object DataModule {
             context,
             AppDatabase::class.java,
             "examshorts.db",
-        ).fallbackToDestructiveMigration(true)
+        )
+            .addMigrations(MIGRATION_1_2)
             .build()
     }
 
@@ -47,6 +49,7 @@ object DataModule {
 
     @Provides
     fun provideFeedDao(database: AppDatabase): FeedDao = database.feedDao()
+
     @Provides
     fun provideAttemptDao(database: AppDatabase): QuestionAttemptDao = database.attemptDao()
 

@@ -4,13 +4,14 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Upsert
 import com.examshorts.android.data.local.entity.QuestionAttemptEntity
 import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface QuestionAttemptDao {
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Upsert
     suspend fun insertAttempt(attempt: QuestionAttemptEntity)
 
     @Query("SELECT * FROM question_attempts")

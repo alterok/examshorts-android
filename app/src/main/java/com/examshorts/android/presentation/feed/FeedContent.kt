@@ -42,8 +42,8 @@ import com.examshorts.android.presentation.common.PreviewData.sampleQuestions
 import com.examshorts.android.presentation.feed.components.FeedPager
 import com.examshorts.android.presentation.feed.components.FeedTopBar
 import com.examshorts.android.presentation.feed.components.hints.SwipeHint
-import com.examshorts.android.presentation.feed.components.states.FeedEmptyState
-import com.examshorts.android.presentation.feed.components.states.FeedLoadingState
+import com.examshorts.android.presentation.common.components.states.EmptyState
+import com.examshorts.android.presentation.common.components.states.LoadingState
 import kotlinx.coroutines.flow.flowOf
 
 
@@ -111,11 +111,11 @@ fun FeedContent(
             ) {
                 when {
                     pagingItems.loadState.refresh == LoadState.Loading || state.isLoading && pagingItems.itemCount == 0 -> {
-                        FeedLoadingState()
+                        LoadingState()
                     }
 
                     pagingItems.itemSnapshotList.isEmpty() && !(state.isLoading)-> {
-                        FeedEmptyState("No questions yet", "Try changing your filters or refresh.")
+                        EmptyState("No questions yet", "Try changing your filters or refresh.")
                     }
 
                     else -> {

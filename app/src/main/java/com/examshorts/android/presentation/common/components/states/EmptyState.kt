@@ -1,4 +1,4 @@
-package com.examshorts.android.presentation.feed.components.states
+package com.examshorts.android.presentation.common.components.states
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,7 +18,7 @@ import com.examshorts.android.core.theme.TextSecondary
 
 
 @Composable
-fun FeedEmptyState(title: String, subtitle: String) {
+fun EmptyState(title: String, subtitle: String) {
     Box(
         modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center,

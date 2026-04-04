@@ -1,10 +1,9 @@
 package com.examshorts.android.data.local.dao
 
 import androidx.room.Dao
-import androidx.room.Insert
-import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
+import androidx.room.Upsert
 import com.examshorts.android.data.local.entity.QuestionEntity
 import com.examshorts.android.data.local.entity.QuestionOptionEntity
 import com.examshorts.android.data.local.entity.QuestionWithOptions
@@ -12,13 +11,13 @@ import com.examshorts.android.data.local.entity.TopicQuestionCrossRef
 
 @Dao
 interface QuestionDao {
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Upsert
     suspend fun insertQuestions(items: List<QuestionEntity>)
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Upsert
     suspend fun insertOptions(items: List<QuestionOptionEntity>)
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Upsert
     suspend fun insertTopicQuestionRefs(items: List<TopicQuestionCrossRef>)
 
     @Query("DELETE FROM topic_question")

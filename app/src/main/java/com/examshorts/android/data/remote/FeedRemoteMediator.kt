@@ -1,6 +1,5 @@
 package com.examshorts.android.data.remote
 
-import android.util.Log
 import androidx.paging.ExperimentalPagingApi
 import androidx.paging.LoadType
 import androidx.paging.PagingState
@@ -105,15 +104,12 @@ class FeedRemoteMediator(
 
                 val randomIndices = (startIndex..endIndex).shuffled()
 
-                val entities = response.flatMapIndexed { index, item ->
-                    item.topicIds.filter { it in topicIds || topicIds.isEmpty() }.map {
-                        FeedEntity(
-                            questionId = item.questionId,
-                            position = page * state.config.pageSize + index,
-                            randomPosition = randomIndices[index],
-                            topicId = it
-                        )
-                    }
+                val entities = response.mapIndexed { index, item ->
+                    FeedEntity(
+                        questionId = item.questionId,
+                        position = page * state.config.pageSize + index,
+                        randomPosition = randomIndices[index]
+                    )
                 }
 
 
@@ -124,7 +120,6 @@ class FeedRemoteMediator(
                 database.feedDao().insertFeed(entities)
             }
 
-            // Update last sync time only after a successful REFRESH
             if (loadType == LoadType.REFRESH) {
                 cacheMetadataStore.setFeedLastSyncMillis(System.currentTimeMillis())
             }
@@ -134,7 +129,7 @@ class FeedRemoteMediator(
             )
 
         } catch (e: Exception) {
-            Log.i(TAG, "load: error: $e")
+            LogUtils.e(TAG, "load: error: $e")
             MediatorResult.Error(e)
         }
     }

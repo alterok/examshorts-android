@@ -50,6 +50,16 @@ android {
             dimension = "env"
 
             buildConfigField("String", "API_BASE_URL", "\"http://192.168.1.106:8080/\"")
+
+            buildConfigField("Long", "CACHE_INVALIDATION_MILLIS_CATALOG", "${1 * 60 * 1000}L")
+            buildConfigField("Long", "CACHE_INVALIDATION_MILLIS_FEED", "${1 * 60 * 1000}L")
+        }
+
+        create("staging") {
+            dimension = "env"
+
+            buildConfigField("String", "API_BASE_URL", "\"https://examshorts.hostedon.top/\"")
+
             buildConfigField("Long", "CACHE_INVALIDATION_MILLIS_CATALOG", "${1 * 60 * 1000}L")
             buildConfigField("Long", "CACHE_INVALIDATION_MILLIS_FEED", "${1 * 60 * 1000}L")
         }
@@ -92,6 +102,7 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.material)
     implementation(libs.compose.material.icons.extended)
+    implementation(libs.androidx.ui.graphics)
 
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)

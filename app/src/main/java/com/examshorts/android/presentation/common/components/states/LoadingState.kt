@@ -1,4 +1,4 @@
-package com.examshorts.android.presentation.feed.components.states
+package com.examshorts.android.presentation.common.components.states
 
 import androidx.compose.animation.core.EaseInOut
 import androidx.compose.animation.core.RepeatMode
@@ -32,7 +32,7 @@ import com.examshorts.android.core.theme.TextSecondary
 
 
 @Composable
-fun FeedLoadingState() {
+fun LoadingState() {
     val infiniteTransition = rememberInfiniteTransition(label = "loading")
     val pulse by infiniteTransition.animateFloat(
         initialValue = 0.6f,
