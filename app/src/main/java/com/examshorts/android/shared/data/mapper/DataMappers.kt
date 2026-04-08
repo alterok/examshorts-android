@@ -1,24 +1,24 @@
 package com.examshorts.android.shared.data.mapper
 
-import com.examshorts.android.core.data.local.entity.QuestionEntity
-import com.examshorts.android.core.data.local.entity.QuestionOptionEntity
-import com.examshorts.android.core.data.local.entity.TopicQuestionCrossRef
-import com.examshorts.android.filter.data.remote.dto.CatalogDto
-import com.examshorts.android.feed.data.remote.dto.QuestionDto
-import com.examshorts.android.filter.domain.model.Catalog
-import com.examshorts.android.feed.domain.model.Category
-import com.examshorts.android.feed.domain.model.Course
-import com.examshorts.android.feed.domain.model.Difficulty
-import com.examshorts.android.feed.domain.model.Subject
-import com.examshorts.android.feed.domain.model.Topic
-import com.examshorts.android.filter.data.local.entity.CategoryEntity
-import com.examshorts.android.filter.data.local.entity.CourseEntity
-import com.examshorts.android.filter.data.local.entity.SubjectEntity
-import com.examshorts.android.filter.data.local.entity.TopicEntity
+import com.examshorts.android.feature.feed.data.local.entity.QuestionEntity
+import com.examshorts.android.feature.feed.data.local.entity.QuestionOptionEntity
+import com.examshorts.android.feature.feed.data.local.entity.TopicQuestionCrossRef
+import com.examshorts.android.feature.filter.data.remote.dto.CatalogDto
+import com.examshorts.android.feature.feed.data.remote.dto.QuestionDto
+import com.examshorts.android.shared.domain.models.Catalog
+import com.examshorts.android.shared.domain.models.Category
+import com.examshorts.android.shared.domain.models.Course
+import com.examshorts.android.feature.feed.domain.model.Difficulty
+import com.examshorts.android.shared.domain.models.Subject
+import com.examshorts.android.shared.domain.models.Topic
+import com.examshorts.android.shared.data.local.database.entity.CategoryEntity
+import com.examshorts.android.shared.data.local.database.entity.CourseEntity
+import com.examshorts.android.shared.data.local.database.entity.SubjectEntity
+import com.examshorts.android.shared.data.local.database.entity.TopicEntity
 import kotlin.collections.flatMap
 import kotlin.collections.map
 
-fun CatalogDto.toCategoryEntities(): List<CategoryEntity> =
+internal fun CatalogDto.toCategoryEntities(): List<CategoryEntity> =
     categories.map {
         CategoryEntity(
             id = it.id,
@@ -28,7 +28,7 @@ fun CatalogDto.toCategoryEntities(): List<CategoryEntity> =
         )
     }
 
-fun CatalogDto.toCourseEntities(): List<CourseEntity> =
+internal fun CatalogDto.toCourseEntities(): List<CourseEntity> =
     courses.mapNotNull {
         val categoryId = it.categoryId ?: return@mapNotNull null
         CourseEntity(
@@ -40,7 +40,7 @@ fun CatalogDto.toCourseEntities(): List<CourseEntity> =
         )
     }
 
-fun CatalogDto.toSubjectEntities(): List<SubjectEntity> =
+internal fun CatalogDto.toSubjectEntities(): List<SubjectEntity> =
     subjects.mapNotNull {
         val courseId = it.courseId ?: return@mapNotNull null
         SubjectEntity(
@@ -52,7 +52,7 @@ fun CatalogDto.toSubjectEntities(): List<SubjectEntity> =
         )
     }
 
-fun CatalogDto.toTopicEntities(): List<TopicEntity> =
+internal fun CatalogDto.toTopicEntities(): List<TopicEntity> =
     topics.mapNotNull {
         val subjectId = it.subjectId ?: return@mapNotNull null
         TopicEntity(
@@ -64,7 +64,7 @@ fun CatalogDto.toTopicEntities(): List<TopicEntity> =
         )
     }
 
-fun List<QuestionDto>.toQuestionEntities(): List<QuestionEntity> =
+internal fun List<QuestionDto>.toQuestionEntities(): List<QuestionEntity> =
     map {
         QuestionEntity(
             id = it.questionId,
@@ -76,7 +76,7 @@ fun List<QuestionDto>.toQuestionEntities(): List<QuestionEntity> =
         )
     }
 
-fun List<QuestionDto>.toOptionEntities(): List<QuestionOptionEntity> =
+internal fun List<QuestionDto>.toOptionEntities(): List<QuestionOptionEntity> =
     flatMap { question ->
         question.options.map { option ->
             QuestionOptionEntity(
@@ -88,7 +88,7 @@ fun List<QuestionDto>.toOptionEntities(): List<QuestionOptionEntity> =
         }
     }
 
-fun List<QuestionDto>.toTopicCrossRefs(): List<TopicQuestionCrossRef> =
+internal fun List<QuestionDto>.toTopicCrossRefs(): List<TopicQuestionCrossRef> =
     flatMap { question ->
         question.topicIds.map { topicId ->
             TopicQuestionCrossRef(
@@ -98,7 +98,7 @@ fun List<QuestionDto>.toTopicCrossRefs(): List<TopicQuestionCrossRef> =
         }
     }
 
-fun toCatalogDomain(
+internal fun toCatalogDomain(
     categories: List<CategoryEntity>,
     courses: List<CourseEntity>,
     subjects: List<SubjectEntity>,
@@ -149,7 +149,7 @@ fun toCatalogDomain(
     )
 }
 
-fun TopicEntity.toDomain() = Topic(
+internal fun TopicEntity.toDomain() = Topic(
     id = id,
     subjectId = subjectId,
     name = name,
