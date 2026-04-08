@@ -1,6 +1,6 @@
 package com.examshorts.android.core.network
 
-import com.examshorts.android.domain.model.AuthSession
+import com.examshorts.android.auth.domain.model.AuthSession
 
 interface TokenStorage {
     fun readSession(): AuthSession?

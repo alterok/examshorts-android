@@ -1,7 +1,7 @@
 package com.examshorts.android.core.di
 
 import com.examshorts.android.data.config.CacheConfigImpl
-import com.examshorts.android.domain.config.CacheConfig
+import com.examshorts.android.shared.config.domain.repository.CacheConfig
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

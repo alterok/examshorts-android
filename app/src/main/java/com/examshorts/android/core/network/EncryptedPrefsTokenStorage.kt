@@ -1,8 +1,8 @@
 package com.examshorts.android.core.network
 
 import android.content.SharedPreferences
-import com.examshorts.android.domain.model.AuthSession
-import com.examshorts.android.domain.model.User
+import com.examshorts.android.auth.domain.model.AuthSession
+import com.examshorts.android.auth.domain.model.User
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.time.Instant
