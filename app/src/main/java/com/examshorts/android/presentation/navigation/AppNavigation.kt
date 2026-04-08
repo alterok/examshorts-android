@@ -9,8 +9,15 @@ import com.examshorts.android.presentation.feed.FeedScreen
 import com.examshorts.android.presentation.filters.FilterScreen
 
 @Composable
-fun AppNavigation() {
-    val backStack = remember { mutableStateListOf<AppDestination>(AppDestination.Feed) }
+fun AppNavigation(hasSelection: Boolean) {
+
+    val startDestination = if (hasSelection) {
+        AppDestination.Feed
+    } else {
+        AppDestination.Filters
+    }
+
+    val backStack = remember { mutableStateListOf(startDestination) }
 
     val onBack = remember {
         {
@@ -36,7 +43,12 @@ fun AppNavigation() {
                 FilterScreen(
                     onBack = onBack,
                     onApplyFilters = { selected ->
-                        onBack()
+                        if (backStack.contains(AppDestination.Feed))
+                            backStack.removeAll { it != AppDestination.Feed }
+                        else {
+                            backStack.clear()
+                            backStack.add(AppDestination.Feed)
+                        }
                     },
                 )
             }

@@ -18,6 +18,7 @@ import com.examshorts.android.domain.config.CacheConfig
 import com.examshorts.android.domain.model.Catalog
 import com.examshorts.android.domain.repository.CatalogRepository
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -65,7 +66,9 @@ class CatalogRepositoryImpl @Inject constructor(
                 return@withContext DataResult.Success(Unit)
             }
 
-            val result = runCatching { contentApi.getCatalog() }
+            val result = runCatching {
+                contentApi.getCatalog()
+            }
 
             if (result.isFailure) {
                 return@withContext Unit.wrapInFailureDataResult(

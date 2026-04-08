@@ -505,7 +505,7 @@ fun SubjectTopicCard(
     modifier: Modifier = Modifier,
     cardIndex: Int = 0,
 ) {
-    val accent = neonColor(subject.name.plus(course).hashCode())
+    val accent = neonColor(subject.hashCode())
 
     val glowAlpha by animateFloatAsState(
         targetValue = when (selectionState) {

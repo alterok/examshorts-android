@@ -2,7 +2,6 @@ package com.examshorts.android.presentation.common.utils
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.Modifier.Companion.then
 import androidx.compose.ui.graphics.Color
 import androidx.core.graphics.ColorUtils
 import kotlin.math.abs

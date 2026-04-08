@@ -1,5 +1,7 @@
 package com.examshorts.android.domain.model
 
+import com.examshorts.android.domain.model.FeedFilters.Companion.Empty
+
 
 data class Category(
     val id: Long,
@@ -80,7 +82,9 @@ data class FeedFilters(
                 topicIds.isNotEmpty()
     }
 
+
     companion object {
         val Empty = FeedFilters()
     }
 }
+fun FeedFilters.isEmpty() = this == Empty

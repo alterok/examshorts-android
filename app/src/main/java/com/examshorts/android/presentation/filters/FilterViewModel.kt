@@ -2,6 +2,7 @@ package com.examshorts.android.presentation.filters
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.alterok.logutils.ktx.logI
 import com.examshorts.android.domain.model.FeedFilters
 import com.examshorts.android.domain.usecase.GetCatalogUseCase
 import com.examshorts.android.domain.usecase.ObserveFiltersUseCase
@@ -25,6 +26,8 @@ class FilterViewModel @Inject constructor(
     val uiState = _uiState.asStateFlow()
 
     init {
+
+        logI { "Init()" to "FilterViewModel" }
         observeCatalog()
         observeSavedFilters()
         refreshCatalog()
@@ -205,6 +208,12 @@ class FilterViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+
+        logI { "onCleared" to "FilterViewModel" }
     }
 }
 

@@ -26,18 +26,27 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.examshorts.android.domain.model.AlertType
+import com.examshorts.android.domain.model.isEmpty
+import com.examshorts.android.presentation.common.components.states.LoadingState
+import com.examshorts.android.presentation.filters.FilterViewModel
 import com.examshorts.android.presentation.remoteconfig.RemoteConfigEffect
 import com.examshorts.android.presentation.remoteconfig.RemoteConfigViewModel
+import androidx.core.net.toUri
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppRoot(
-    remoteConfigViewModel: RemoteConfigViewModel = hiltViewModel()
+    remoteConfigViewModel: RemoteConfigViewModel = hiltViewModel(),
+    filterViewModel: FilterViewModel = hiltViewModel()
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
 
     val state by remoteConfigViewModel.uiState.collectAsState()
     var showUpdateDialog by remember { mutableStateOf(false) }
+
+    val filterState by filterViewModel.uiState.collectAsState()
+
+    val hasAnySelection = !filterState.selectedFilters.isEmpty()
 
     LaunchedEffect(Unit) {
         remoteConfigViewModel.fetchRemoteConfig(2)
@@ -60,7 +69,13 @@ fun AppRoot(
     }
 
     Box {
-        AppNavigation()
+        if (filterState.catalog.categories.isNotEmpty()) {
+            AppNavigation(
+                hasSelection = hasAnySelection
+            )
+        }else{
+            LoadingState()
+        }
 
         SnackbarHost(
             hostState = snackbarHostState,
@@ -132,14 +147,14 @@ fun openPlayStore(context: Context) {
         context.startActivity(
             Intent(
                 Intent.ACTION_VIEW,
-                Uri.parse("market://details?id=$packageName")
+                "market://details?id=$packageName".toUri()
             )
         )
     } catch (e: Exception) {
         context.startActivity(
             Intent(
                 Intent.ACTION_VIEW,
-                Uri.parse("https://play.google.com/store/apps/details?id=$packageName")
+                "https://play.google.com/store/apps/details?id=$packageName".toUri()
             )
         )
     }
