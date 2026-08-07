@@ -1,7 +1,7 @@
 package com.examshorts.android.feature.feed.data.repository
 
-import com.examshorts.android.feature.feed.data.local.dao.QuestionAttemptDao
-import com.examshorts.android.feature.feed.data.local.entity.QuestionAttemptEntity
+import com.examshorts.android.core.database.dao.QuestionAttemptDao
+import com.examshorts.android.core.database.entity.QuestionAttemptEntity
 import com.examshorts.android.feature.feed.domain.model.QuestionAttempt
 import com.examshorts.android.feature.feed.domain.repository.AttemptRepository
 import javax.inject.Inject

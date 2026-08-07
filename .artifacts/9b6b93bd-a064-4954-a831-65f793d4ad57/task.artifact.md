@@ -1,20 +1,23 @@
-# Tasks - Restructure `:app` module
+# Tasks - Decoupling and Architecture Refinement
 
-- [x] **Phase 1: Core Module Restructuring**
-    - [x] Move `shared.domain.models` -> `core.model`
-    - [x] Move `shared.data.local.database` -> `core.database`
-    - [x] Move `shared.data.local.datastore` -> `core.datastore`
-    - [x] Move `feature.auth` remote data (APIs/DTOs) -> `core.network`
-    - [x] Rename `core.designsystem` -> `core.ui`
-    - [x] Rename `core.utils` -> `core.common`
-    - [x] Update imports for all moved files
-- [x] **Phase 2: Feature Module Alignment**
-    - [x] Move remaining `shared` logic into appropriate features or core
-    - [x] Reorganize `feature.feed`, `feature.filter`, `feature.auth` into `domain`/`data`/`presentation`
-- [x] **Phase 3: UDF Migration (ViewModels)**
-    - [x] Refactor `FeedViewModel` to UDF
-    - [x] Refactor `FilterViewModel` to UDF
-    - [x] Refactor `RemoteConfigViewModel` to UDF
-- [x] **Phase 4: Final Cleanup**
-    - [x] Delete empty `shared` packages
-    - [x] Final build verification and smoke test
+- [x] **Phase 1: Network Decoupling**
+    - [x] Move Auth API/DTOs to `feature.auth.data.remote`
+    - [x] Move Feed API/DTOs to `feature.feed.data.remote`
+    - [x] Move Filter/Catalog API/DTOs to `feature.filter.data.remote`
+    - [x] Move RemoteConfig API/DTOs to `feature.remoteconfig.data.remote`
+    - [x] Update imports and DI modules
+- [x] **Phase 2: Mapper Refactoring**
+    - [x] Move Feed mappers to `feature.feed.data.mapper`
+    - [x] Move Filter/Catalog mappers to `feature.catalog.data.mapper`
+    - [x] Update `FeedRemoteMediator` and Repositories
+- [x] **Phase 3: Database Consolidation**
+    - [x] Move all entities and DAOs to `core.database`
+    - [x] Fix `AppDatabase` and `DataModule` imports
+- [x] **Phase 4: Headless Catalog Feature**
+    - [x] Create `feature.catalog` package structure
+    - [x] Move Catalog and Filter repositories/usecases to `feature.catalog`
+    - [x] Move `FilterPreferencesDataStore` to `feature.catalog.data.local`
+    - [x] Update `FeedViewModel` and `FilterViewModel`
+- [x] **Phase 5: Final Cleanup**
+    - [x] Final build verification
+    - [x] Remove empty directories

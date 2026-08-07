@@ -4,9 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.examshorts.android.core.model.Catalog
 import com.examshorts.android.core.model.FeedFilters
-import com.examshorts.android.feature.filter.domain.usecase.GetCatalogUseCase
-import com.examshorts.android.feature.filter.domain.usecase.ObserveFiltersUseCase
-import com.examshorts.android.feature.filter.domain.usecase.SaveFiltersUseCase
+import com.examshorts.android.feature.catalog.domain.usecase.GetCatalogUseCase
+import com.examshorts.android.feature.catalog.domain.usecase.ObserveFiltersUseCase
+import com.examshorts.android.feature.catalog.domain.usecase.SaveFiltersUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow

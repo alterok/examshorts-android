@@ -1,55 +1,45 @@
-# Implementation Plan - Restructure `:app` module to Pseudo-Modular Architecture
+# Implementation Plan - Further Decoupling and Architecture Refinement
 
-This plan aligns the `:app` module with the "Project Architecture & Implementation Guide" and the requested pseudo-modular structure.
-
-## Proposed Package Structure
-
-### `com.examshorts.android.core` (Infrastructure & Shared Logic)
-- **`model`**: Common domain models.
-- **`network`**: Retrofit services, DTOs, and API handling.
-- **`database`**: Room Database, Entities, and DAOs.
-- **`datastore`**: DataStore/Preferences logic.
-- **`ui`**: Theme, common design system components, and adaptive utilities.
-- **`navigation`**: Global navigation host and destinations.
-- **`common`**: General utilities and extensions.
-
-### `com.examshorts.android.feature.[feature_name]` (Business Features)
-- **`domain`**: UseCases and Repository Interfaces.
-- **`data`**: Repository implementations (interacts with `core.network` and `core.database`).
-- **`presentation`**: ViewModels (UDF pattern) and UI Composables.
-- **`navigation`**: Feature-specific navigation keys.
+This plan aims to improve decoupling by moving feature-specific networking and database logic into their respective features, and extracting shared logic into headless features.
 
 ## Proposed Changes
 
-### [Phase 1] Core Module Restructuring
-#### [MOVE] `shared.domain.models` -> `core.model`
-#### [MOVE] `shared.data.local.database` -> `core.database`
-#### [MOVE] `shared.data.local.datastore` -> `core.datastore`
-#### [MOVE] Feature-specific APIs/DTOs -> `core.network`
-- e.g., `feature.auth.data.remote.api.AuthApi` -> `core.network.AuthApi`
-#### [RENAME] `core.designsystem` -> `core.ui`
-#### [RENAME] `core.utils` -> `core.common`
+### [Phase 1] Network Decoupling
+Move feature-specific APIs and DTOs from `core.network` to their respective feature's `data/remote` layer.
+- **[MOVE]** `core.network.auth.*` -> `feature.auth.data.remote.*`
+- **[MOVE]** `core.network.feed.*` -> `feature.feed.data.remote.*`
+- **[MOVE]** `core.network.filter.*` -> `feature.filter.data.remote.*`
+- **[MOVE]** `core.network.remoteconfig.*` -> `feature.remoteconfig.data.remote.*`
+- **[CLEANUP]** `core.network` will only contain common infrastructure (`Retrofit` provider, `ApiResponse`, `Paged`).
 
-### [Phase 2] Feature Module Alignment
-#### [REORGANIZE] `feature.feed`, `feature.filter`, `feature.auth`
-- Ensure structure: `domain` (interfaces/usecases), `data` (repo impl), `presentation` (UI/VM).
-- Move logic out of `shared` and into appropriate features or `core`.
+### [Phase 2] Data Mapper Refactoring
+Split the global `DataMappers.kt` and move feature-specific mappers to their respective features.
+- **[MOVE]** `toCategoryEntities`, `toCourseEntities`, etc. -> `feature.filter.data.mapper`
+- **[MOVE]** `toQuestionEntities`, `toOptionEntities` -> `feature.feed.data.mapper`
+- **[MOVE]** `TopicEntity.toDomain` -> `feature.catalog.data.mapper` (see Phase 4)
 
-### [Phase 3] UDF Migration (ViewModels)
-#### [REFACTOR] ViewModels to use UDF Pattern
-- Define `UiState`, `UiEvent`, and `Internal Actions`.
-- Implement `reduce(Action)` function.
-- ViewModels to refactor: `FeedViewModel`, `FilterViewModel`, `RemoteConfigViewModel`.
+### [Phase 3] Database Consolidation
+To ensure `core` does not depend on `feature`, move all Entities and DAOs to `core.database`.
+- **[MOVE]** `feature.feed.data.local.dao.*` -> `core.database.dao.*`
+- **[MOVE]** `feature.feed.data.local.entity.*` -> `core.database.entity.*`
+- **[CLEANUP]** `AppDatabase` will now only import from `core.database`.
 
-### [Phase 4] Final Cleanup
-#### [DELETE] `com.examshorts.android.shared` package.
-#### [UPDATE] All imports across the project.
+### [Phase 4] Headless Feature: `feature.catalog`
+Extract shared metadata logic (Catalog and Filter state) into a headless feature to decouple `feed` from `filter` (the UI feature).
+- **[NEW]** `com.examshorts.android.feature.catalog` (Headless: data, domain)
+- **[MOVE]** `CatalogRepository`, `FilterRepository` -> `feature.catalog.data`
+- **[MOVE]** `GetCatalogUseCase`, `ObserveFiltersUseCase`, `SaveFiltersUseCase`, `ResolveTopicIdsUseCase` -> `feature.catalog.domain`
+- **[MOVE]** `FilterPreferencesDataStore` -> `feature.catalog.data.local`
+- **[UPDATE]** `FeedViewModel` and `FilterViewModel` to depend on `feature.catalog` use cases.
 
-## Dependency Rules
-1. `feature` can depend on `core`.
-2. `feature` can depend on other features' `domain` and `data` (if they are headless/shared).
+### [Phase 5] Dependency Injection Cleanup
+- Refactor `DataModule` and feature modules to reflect the new locations of DAOs, Repositories, and APIs.
+
+## Dependency Rules (Strict)
+1. `feature` -> `core` (Infrastructure)
+2. `feature` -> `feature` (Headless only)
 3. `core` MUST NOT depend on `feature`.
-4. `presentation` layer should strictly follow UDF.
+4. Feature `presentation` MUST NOT be depended on by other features.
 
 ## Verification Plan
 
@@ -58,5 +48,4 @@ This plan aligns the `:app` module with the "Project Architecture & Implementati
 - Fix broken imports iteratively.
 
 ### Manual Verification
-- Verify the app launches and navigation between Feed and Filters works.
-- Check that theme and UI components still render correctly after move to `core.ui`.
+- Verify app functionality (Feed, Filters, Update Dialog) remains intact.

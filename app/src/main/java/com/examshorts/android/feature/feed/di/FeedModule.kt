@@ -1,6 +1,6 @@
 package com.examshorts.android.feature.feed.di
 
-import com.examshorts.android.core.network.feed.FeedApi
+import com.examshorts.android.feature.feed.data.remote.api.FeedApi
 import com.examshorts.android.feature.feed.data.repository.AttemptRepositoryImpl
 import com.examshorts.android.feature.feed.data.repository.FeedRepositoryImpl
 import com.examshorts.android.feature.feed.data.repository.QuestionTopicRepositoryImpl

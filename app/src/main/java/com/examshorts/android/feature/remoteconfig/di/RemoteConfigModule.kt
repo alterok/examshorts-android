@@ -1,6 +1,6 @@
 package com.examshorts.android.feature.remoteconfig.di
 
-import com.examshorts.android.core.network.remoteconfig.RemoteConfigApi
+import com.examshorts.android.feature.remoteconfig.data.remote.api.RemoteConfigApi
 import com.examshorts.android.feature.remoteconfig.data.repository.RemoteConfigRepositoryImpl
 import com.examshorts.android.feature.remoteconfig.domain.repository.RemoteConfigRepository
 import dagger.Binds

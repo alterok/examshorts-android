@@ -8,7 +8,7 @@ import androidx.paging.map
 import com.examshorts.android.core.database.AppDatabase
 import com.examshorts.android.core.datastore.CacheMetadataStore
 import com.examshorts.android.feature.feed.data.remote.FeedRemoteMediator
-import com.examshorts.android.core.network.feed.FeedApi
+import com.examshorts.android.feature.feed.data.remote.api.FeedApi
 import com.examshorts.android.core.model.CacheConfig
 import com.examshorts.android.feature.feed.domain.model.Question
 import com.examshorts.android.feature.feed.domain.model.QuestionOption

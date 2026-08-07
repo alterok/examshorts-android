@@ -1,6 +1,6 @@
 package com.examshorts.android.feature.auth.di
 
-import com.examshorts.android.core.network.auth.AuthApi
+import com.examshorts.android.feature.auth.data.remote.api.AuthApi
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

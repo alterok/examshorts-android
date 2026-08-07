@@ -6,12 +6,12 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.room.Room
-import com.examshorts.android.core.database.dao.CatalogDao
-import com.examshorts.android.feature.feed.data.local.dao.FeedDao
-import com.examshorts.android.feature.feed.data.local.dao.QuestionAttemptDao
-import com.examshorts.android.feature.feed.data.local.dao.QuestionDao
-import com.examshorts.android.core.database.dao.TopicDao
 import com.examshorts.android.core.database.AppDatabase
+import com.examshorts.android.core.database.dao.CatalogDao
+import com.examshorts.android.core.database.dao.FeedDao
+import com.examshorts.android.core.database.dao.QuestionAttemptDao
+import com.examshorts.android.core.database.dao.QuestionDao
+import com.examshorts.android.core.database.dao.TopicDao
 import com.examshorts.android.core.database.migration.MIGRATION_1_2
 import dagger.Module
 import dagger.Provides

@@ -2,7 +2,7 @@ package com.examshorts.android.core.database
 
 import androidx.room.TypeConverter
 import com.examshorts.android.feature.feed.domain.model.Difficulty
-import com.examshorts.android.feature.feed.data.local.entity.SyncStatus
+import com.examshorts.android.core.database.entity.SyncStatus
 
 class RoomConverters {
     @TypeConverter

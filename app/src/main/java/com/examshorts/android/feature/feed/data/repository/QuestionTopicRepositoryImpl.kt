@@ -3,7 +3,7 @@ package com.examshorts.android.feature.feed.data.repository
 import com.examshorts.android.core.database.dao.TopicDao
 import com.examshorts.android.core.model.Topic
 import com.examshorts.android.feature.feed.domain.repository.QuestionTopicRepository
-import com.examshorts.android.core.common.mapper.toDomain
+import com.examshorts.android.feature.catalog.data.mapper.toDomain
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map

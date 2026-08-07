@@ -4,19 +4,19 @@ import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import com.examshorts.android.core.database.dao.CatalogDao
-import com.examshorts.android.feature.feed.data.local.dao.FeedDao
-import com.examshorts.android.feature.feed.data.local.dao.QuestionAttemptDao
-import com.examshorts.android.feature.feed.data.local.dao.QuestionDao
+import com.examshorts.android.core.database.dao.FeedDao
+import com.examshorts.android.core.database.dao.QuestionAttemptDao
+import com.examshorts.android.core.database.dao.QuestionDao
 import com.examshorts.android.core.database.dao.TopicDao
 import com.examshorts.android.core.database.entity.CategoryEntity
 import com.examshorts.android.core.database.entity.CourseEntity
-import com.examshorts.android.feature.feed.data.local.entity.FeedEntity
-import com.examshorts.android.feature.feed.data.local.entity.QuestionAttemptEntity
-import com.examshorts.android.feature.feed.data.local.entity.QuestionEntity
-import com.examshorts.android.feature.feed.data.local.entity.QuestionOptionEntity
+import com.examshorts.android.core.database.entity.FeedEntity
+import com.examshorts.android.core.database.entity.QuestionAttemptEntity
+import com.examshorts.android.core.database.entity.QuestionEntity
+import com.examshorts.android.core.database.entity.QuestionOptionEntity
 import com.examshorts.android.core.database.entity.SubjectEntity
 import com.examshorts.android.core.database.entity.TopicEntity
-import com.examshorts.android.feature.feed.data.local.entity.TopicQuestionCrossRef
+import com.examshorts.android.core.database.entity.TopicQuestionCrossRef
 
 @Database(
     entities = [
@@ -28,7 +28,7 @@ import com.examshorts.android.feature.feed.data.local.entity.TopicQuestionCrossR
         QuestionEntity::class,
         QuestionOptionEntity::class,
         FeedEntity::class,
-        QuestionAttemptEntity::class
+        QuestionAttemptEntity::class,
     ],
     version = 2,
     exportSchema = false,

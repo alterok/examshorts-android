@@ -1,8 +1,8 @@
 package com.examshorts.android.feature.auth.data.session
 
 import android.util.Log
-import com.examshorts.android.core.network.auth.AuthApi
-import com.examshorts.android.core.network.auth.AuthRefreshRequestDto
+import com.examshorts.android.feature.auth.data.remote.api.AuthApi
+import com.examshorts.android.feature.auth.data.remote.dto.AuthRefreshRequestDto
 import com.examshorts.android.core.model.AuthSession
 import kotlinx.coroutines.runBlocking
 import okhttp3.Authenticator

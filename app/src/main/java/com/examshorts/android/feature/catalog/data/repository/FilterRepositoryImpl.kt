@@ -1,0 +1,22 @@
+package com.examshorts.android.feature.catalog.data.repository
+
+import com.examshorts.android.core.model.FeedFilters
+import com.examshorts.android.feature.catalog.data.local.FilterPreferencesDataStore
+import com.examshorts.android.feature.catalog.domain.repository.FilterRepository
+import kotlinx.coroutines.flow.Flow
+import javax.inject.Inject
+import javax.inject.Singleton
+
+@Singleton
+internal class FilterRepositoryImpl @Inject constructor(
+    private val dataStore: FilterPreferencesDataStore
+) : FilterRepository {
+
+    override fun observeFilters(): Flow<FeedFilters> {
+        return dataStore.filtersFlow
+    }
+
+    override suspend fun saveFilters(filters: FeedFilters) {
+        dataStore.saveFilters(filters)
+    }
+}

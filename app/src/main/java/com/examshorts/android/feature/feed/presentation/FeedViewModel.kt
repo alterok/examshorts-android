@@ -7,12 +7,12 @@ import androidx.paging.map
 import com.examshorts.android.core.model.FeedFilters
 import com.examshorts.android.feature.feed.domain.model.QuestionAttempt
 import com.examshorts.android.feature.feed.domain.model.QuestionOption
-import com.examshorts.android.feature.filter.domain.usecase.GetCatalogUseCase
+import com.examshorts.android.feature.catalog.domain.usecase.GetCatalogUseCase
 import com.examshorts.android.feature.feed.domain.usecase.GetFeedUseCase
 import com.examshorts.android.feature.feed.domain.usecase.GetQuestionTopicTuplesUseCase
 import com.examshorts.android.feature.feed.domain.usecase.ObserveAttemptUseCase
-import com.examshorts.android.feature.filter.domain.usecase.ObserveFiltersUseCase
-import com.examshorts.android.feature.feed.domain.usecase.ResolveTopicIdsUseCase
+import com.examshorts.android.feature.catalog.domain.usecase.ObserveFiltersUseCase
+import com.examshorts.android.feature.catalog.domain.usecase.ResolveTopicIdsUseCase
 import com.examshorts.android.feature.feed.domain.usecase.SaveAttemptUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
