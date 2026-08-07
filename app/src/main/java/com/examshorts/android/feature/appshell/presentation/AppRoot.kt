@@ -26,9 +26,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.examshorts.android.feature.remoteconfig.domain.model.AlertType
-import com.examshorts.android.shared.domain.models.isEmpty
-import com.examshorts.android.core.designsystem.components.states.LoadingState
+import com.examshorts.android.core.model.isEmpty
+import com.examshorts.android.core.ui.components.states.LoadingState
 import com.examshorts.android.feature.filter.presentation.FilterViewModel
+import com.examshorts.android.feature.remoteconfig.presentation.RemoteConfigUiEvent
 import com.examshorts.android.feature.remoteconfig.presentation.RemoteConfigEffect
 import com.examshorts.android.feature.remoteconfig.presentation.RemoteConfigViewModel
 import androidx.core.net.toUri
@@ -49,7 +50,7 @@ internal fun AppRoot(
     val hasAnySelection = !filterState.selectedFilters.isEmpty()
 
     LaunchedEffect(Unit) {
-        remoteConfigViewModel.fetchRemoteConfig(2)
+        remoteConfigViewModel.onEvent(RemoteConfigUiEvent.Fetch(2))
     }
 
     LaunchedEffect(Unit) {

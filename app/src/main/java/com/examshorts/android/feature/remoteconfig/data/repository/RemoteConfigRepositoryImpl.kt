@@ -2,7 +2,7 @@ package com.examshorts.android.feature.remoteconfig.data.repository
 
 import com.alterok.dataresult.DataResult
 import com.alterok.dataresult.error.ExceptionResultError
-import com.examshorts.android.feature.remoteconfig.data.remote.api.RemoteConfigApi
+import com.examshorts.android.core.network.remoteconfig.RemoteConfigApi
 import com.examshorts.android.feature.remoteconfig.domain.model.AppUpdateConfig
 import com.examshorts.android.feature.remoteconfig.domain.model.DialogConfig
 import com.examshorts.android.feature.remoteconfig.domain.model.RemoteConfig

@@ -2,8 +2,8 @@ package com.examshorts.android.feature.filter.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.alterok.logutils.ktx.logI
-import com.examshorts.android.shared.domain.models.FeedFilters
+import com.examshorts.android.core.model.Catalog
+import com.examshorts.android.core.model.FeedFilters
 import com.examshorts.android.feature.filter.domain.usecase.GetCatalogUseCase
 import com.examshorts.android.feature.filter.domain.usecase.ObserveFiltersUseCase
 import com.examshorts.android.feature.filter.domain.usecase.SaveFiltersUseCase
@@ -19,41 +19,66 @@ internal class FilterViewModel @Inject constructor(
     private val getCatalogUseCase: GetCatalogUseCase,
     private val observeFiltersUseCase: ObserveFiltersUseCase,
     private val saveFiltersUseCase: SaveFiltersUseCase,
-
-    ) : ViewModel() {
+) : ViewModel() {
 
     private val _uiState = MutableStateFlow(FilterUiState())
     val uiState = _uiState.asStateFlow()
 
     init {
-
-        logI { "Init()" to "FilterViewModel" }
         observeCatalog()
         observeSavedFilters()
         refreshCatalog()
     }
 
+    fun onEvent(event: FilterUiEvent) {
+        when (event) {
+            is FilterUiEvent.ToggleCategory -> handleToggleCategory(event.id)
+            is FilterUiEvent.ToggleCourse -> handleToggleCourse(event.id)
+            is FilterUiEvent.ToggleSubject -> handleToggleSubject(event.id)
+            is FilterUiEvent.ToggleTopic -> handleToggleTopic(event.id)
+            is FilterUiEvent.ClearAll -> handleClearAll()
+            is FilterUiEvent.ClearError -> reduce(FilterAction.SetError(null))
+            is FilterUiEvent.ApplyFilters -> persistFilters(_uiState.value.selectedFilters)
+        }
+    }
+
     private fun observeSavedFilters() {
         viewModelScope.launch {
             observeFiltersUseCase().collect { savedFilters ->
-                _uiState.update { current ->
-                    current.copy(
-                        selectedFilters = savedFilters
-                    )
-                }
+                reduce(FilterAction.SetFilters(savedFilters))
             }
         }
     }
 
-    fun persistFilters(filters: FeedFilters) {
+    private fun observeCatalog() {
+        viewModelScope.launch {
+            getCatalogUseCase().collect { catalog ->
+                reduce(FilterAction.SetCatalog(catalog))
+                reduce(FilterAction.SetLoading(false))
+            }
+        }
+    }
+
+    private fun refreshCatalog() {
+        viewModelScope.launch {
+            reduce(FilterAction.SetLoading(true))
+            getCatalogUseCase.refresh(forceRefresh = false).onFailure { error, _ ->
+                reduce(FilterAction.SetError(error.getErrorMessage()))
+                reduce(FilterAction.SetLoading(false))
+            }.onSuccess { _, _ ->
+                reduce(FilterAction.SetLoading(false))
+            }
+        }
+    }
+
+    private fun persistFilters(filters: FeedFilters) {
         viewModelScope.launch {
             saveFiltersUseCase(filters)
         }
     }
 
-    fun toggleCategory(id: Long) {
+    private fun handleToggleCategory(id: Long) {
         _uiState.update { state ->
-
             val catalog = state.catalog
             val newCategories = state.selectedFilters.categoryIds.toggle(id)
             val isSelected = newCategories.contains(id)
@@ -65,7 +90,6 @@ internal class FilterViewModel @Inject constructor(
                     )
                 )
             } else {
-
                 val courseIds = catalog.courseIdsByCategoryId(id)
                 val subjectIds = catalog.subjectIdsByCourseIds(courseIds)
                 val topicIds = catalog.topicIdsBySubjectIds(subjectIds)
@@ -82,13 +106,11 @@ internal class FilterViewModel @Inject constructor(
         }
     }
 
-    fun toggleCourse(id: Long) {
+    private fun handleToggleCourse(id: Long) {
         _uiState.update { state ->
-
             val catalog = state.catalog
             val newCourses = state.selectedFilters.courseIds.toggle(id)
             val isSelected = newCourses.contains(id)
-
 
             val subjectIds = catalog.subjectIdsByCourseIds(setOf(id))
             val topicIds = catalog.topicIdsBySubjectIds(subjectIds)
@@ -102,7 +124,6 @@ internal class FilterViewModel @Inject constructor(
                     )
                 )
             } else {
-
                 state.copy(
                     selectedFilters = state.selectedFilters.copy(
                         courseIds = newCourses,
@@ -114,9 +135,8 @@ internal class FilterViewModel @Inject constructor(
         }
     }
 
-    fun toggleSubject(id: Long) {
+    private fun handleToggleSubject(id: Long) {
         _uiState.update { state ->
-
             val catalog = state.catalog
             val newSubjects = state.selectedFilters.subjectIds.toggle(id)
             val isSelected = newSubjects.contains(id)
@@ -140,7 +160,7 @@ internal class FilterViewModel @Inject constructor(
         }
     }
 
-    fun toggleTopic(id: Long) {
+    private fun handleToggleTopic(id: Long) {
         _uiState.update { state ->
             state.copy(
                 selectedFilters = state.selectedFilters.copy(
@@ -150,72 +170,38 @@ internal class FilterViewModel @Inject constructor(
         }
     }
 
-    fun clearAll() {
-        _uiState.update {
-            persistFilters(FeedFilters.Empty)
-            it.copy(
-                selectedFilters = FeedFilters.Empty
-            )
-        }
+    private fun handleClearAll() {
+        persistFilters(FeedFilters.Empty)
+        reduce(FilterAction.SetFilters(FeedFilters.Empty))
     }
 
-    fun buildFilters(): FeedFilters {
-        val state = _uiState.value
-        persistFilters(state.selectedFilters)
-        return state.selectedFilters
-    }
-
-
-    fun clearError() {
-        _uiState.update { it.copy(errorMessage = null) }
-    }
-
-    private fun observeCatalog() {
-        viewModelScope.launch {
-            getCatalogUseCase().collect { catalog ->
-                _uiState.update {
-                    it.copy(
-                        catalog = catalog,
-                        isLoading = false,
-                    )
-                }
+    private fun reduce(action: FilterAction) {
+        _uiState.update { currentState ->
+            when (action) {
+                is FilterAction.SetLoading -> currentState.copy(isLoading = action.isLoading)
+                is FilterAction.SetError -> currentState.copy(errorMessage = action.message)
+                is FilterAction.SetFilters -> currentState.copy(selectedFilters = action.filters)
+                is FilterAction.SetCatalog -> currentState.copy(catalog = action.catalog)
             }
         }
-    }
-
-    private fun refreshCatalog() {
-        viewModelScope.launch {
-
-            _uiState.update {
-                it.copy(
-                    isLoading = true,
-                )
-            }
-
-            getCatalogUseCase.refresh(forceRefresh = false).onFailure { a, b ->
-                _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        errorMessage = a.getErrorMessage()
-                    )
-                }
-            }.onSuccess { a, b ->
-                _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        errorMessage = null
-                    )
-                }
-            }
-        }
-    }
-
-    override fun onCleared() {
-        super.onCleared()
-
-        logI { "onCleared" to "FilterViewModel" }
     }
 }
 
-private fun Set<Long>.toggle(id: Long): Set<Long> = if (contains(id)) this - id else this + id
+internal sealed interface FilterUiEvent {
+    data class ToggleCategory(val id: Long) : FilterUiEvent
+    data class ToggleCourse(val id: Long) : FilterUiEvent
+    data class ToggleSubject(val id: Long) : FilterUiEvent
+    data class ToggleTopic(val id: Long) : FilterUiEvent
+    data object ClearAll : FilterUiEvent
+    data object ClearError : FilterUiEvent
+    data object ApplyFilters : FilterUiEvent
+}
 
+private sealed interface FilterAction {
+    data class SetLoading(val isLoading: Boolean) : FilterAction
+    data class SetError(val message: String?) : FilterAction
+    data class SetFilters(val filters: FeedFilters) : FilterAction
+    data class SetCatalog(val catalog: Catalog) : FilterAction
+}
+
+private fun Set<Long>.toggle(id: Long): Set<Long> = if (contains(id)) this - id else this + id

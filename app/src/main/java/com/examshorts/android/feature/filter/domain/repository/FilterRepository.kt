@@ -1,6 +1,6 @@
 package com.examshorts.android.feature.filter.domain.repository
 
-import com.examshorts.android.shared.domain.models.FeedFilters
+import com.examshorts.android.core.model.FeedFilters
 import kotlinx.coroutines.flow.Flow
 
 

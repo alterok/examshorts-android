@@ -29,11 +29,11 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.examshorts.android.core.designsystem.theme.AccentAmber
-import com.examshorts.android.core.designsystem.theme.AccentCitric
-import com.examshorts.android.core.designsystem.theme.AccentElectric
-import com.examshorts.android.core.designsystem.theme.BgCard
-import com.examshorts.android.core.designsystem.theme.TextPrimary
+import com.examshorts.android.core.ui.theme.AccentAmber
+import com.examshorts.android.core.ui.theme.AccentCitric
+import com.examshorts.android.core.ui.theme.AccentElectric
+import com.examshorts.android.core.ui.theme.BgCard
+import com.examshorts.android.core.ui.theme.TextPrimary
 import com.examshorts.android.feature.feed.domain.model.Question
 import com.examshorts.android.feature.feed.domain.model.QuestionOption
 import kotlinx.coroutines.delay

@@ -31,13 +31,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.examshorts.android.BuildConfig
-import com.examshorts.android.core.designsystem.theme.AccentBlue
-import com.examshorts.android.core.designsystem.theme.AccentElectric
-import com.examshorts.android.core.designsystem.theme.AccentViolet
-import com.examshorts.android.core.designsystem.theme.TextPrimary
-import com.examshorts.android.core.designsystem.theme.TextSecondary
-import com.examshorts.android.core.designsystem.theme.shapes
-import com.examshorts.android.core.designsystem.components.shimmer
+import com.examshorts.android.core.ui.theme.AccentBlue
+import com.examshorts.android.core.ui.theme.AccentElectric
+import com.examshorts.android.core.ui.theme.AccentViolet
+import com.examshorts.android.core.ui.theme.TextPrimary
+import com.examshorts.android.core.ui.theme.TextSecondary
+import com.examshorts.android.core.ui.theme.shapes
+import com.examshorts.android.core.ui.components.shimmer
 
 
 @Composable

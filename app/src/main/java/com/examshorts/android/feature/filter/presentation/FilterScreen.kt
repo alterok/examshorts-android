@@ -50,18 +50,18 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.examshorts.android.core.designsystem.theme.AccentBlue
-import com.examshorts.android.core.designsystem.theme.AccentMint
-import com.examshorts.android.core.designsystem.theme.BgCard
-import com.examshorts.android.core.designsystem.theme.BgDeep
-import com.examshorts.android.core.designsystem.theme.Border
-import com.examshorts.android.core.designsystem.theme.SurfaceOverlay
-import com.examshorts.android.core.designsystem.theme.TextMuted
-import com.examshorts.android.shared.domain.models.Course
-import com.examshorts.android.shared.domain.models.FeedFilters
-import com.examshorts.android.shared.domain.models.Subject
-import com.examshorts.android.shared.domain.models.Topic
-import com.examshorts.android.core.utils.neonColor
+import com.examshorts.android.core.ui.theme.AccentBlue
+import com.examshorts.android.core.ui.theme.AccentMint
+import com.examshorts.android.core.ui.theme.BgCard
+import com.examshorts.android.core.ui.theme.BgDeep
+import com.examshorts.android.core.ui.theme.Border
+import com.examshorts.android.core.ui.theme.SurfaceOverlay
+import com.examshorts.android.core.ui.theme.TextMuted
+import com.examshorts.android.core.model.Course
+import com.examshorts.android.core.model.FeedFilters
+import com.examshorts.android.core.model.Subject
+import com.examshorts.android.core.model.Topic
+import com.examshorts.android.core.common.neonColor
 import com.examshorts.android.feature.filter.presentation.components.FilterChipItem
 
 @Composable
@@ -74,14 +74,17 @@ internal fun FilterScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     FilterScreenContent(
         state = uiState,
-        onToggleCategory = viewModel::toggleCategory,
-        onToggleCourse = viewModel::toggleCourse,
-        onToggleSubject = viewModel::toggleSubject,
-        onToggleTopic = viewModel::toggleTopic,
-        onClearAll = viewModel::clearAll,
+        onToggleCategory = { viewModel.onEvent(FilterUiEvent.ToggleCategory(it)) },
+        onToggleCourse = { viewModel.onEvent(FilterUiEvent.ToggleCourse(it)) },
+        onToggleSubject = { viewModel.onEvent(FilterUiEvent.ToggleSubject(it)) },
+        onToggleTopic = { viewModel.onEvent(FilterUiEvent.ToggleTopic(it)) },
+        onClearAll = { viewModel.onEvent(FilterUiEvent.ClearAll) },
         onBack = onBack,
-        onApply = { onApplyFilters(viewModel.buildFilters()) },
-        onDismissError = viewModel::clearError,
+        onApply = {
+            viewModel.onEvent(FilterUiEvent.ApplyFilters)
+            onApplyFilters(uiState.selectedFilters)
+        },
+        onDismissError = { viewModel.onEvent(FilterUiEvent.ClearError) },
         modifier = modifier,
     )
 }

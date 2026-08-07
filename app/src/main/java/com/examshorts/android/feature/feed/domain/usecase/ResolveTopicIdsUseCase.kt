@@ -1,7 +1,7 @@
 package com.examshorts.android.feature.feed.domain.usecase
 
-import com.examshorts.android.shared.domain.models.Catalog
-import com.examshorts.android.shared.domain.models.FeedFilters
+import com.examshorts.android.core.model.Catalog
+import com.examshorts.android.core.model.FeedFilters
 import com.examshorts.android.feature.filter.domain.repository.CatalogRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map

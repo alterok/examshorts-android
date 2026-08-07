@@ -29,18 +29,18 @@ import androidx.paging.LoadState
 import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
-import com.examshorts.android.core.designsystem.theme.BgDeep
-import com.examshorts.android.core.designsystem.theme.ExamShortsTheme
-import com.examshorts.android.core.designsystem.theme.GlowBlue
-import com.examshorts.android.core.designsystem.theme.TextPrimary
-import com.examshorts.android.shared.domain.models.FeedFilters
+import com.examshorts.android.core.ui.theme.BgDeep
+import com.examshorts.android.core.ui.theme.ExamShortsTheme
+import com.examshorts.android.core.ui.theme.GlowBlue
+import com.examshorts.android.core.ui.theme.TextPrimary
+import com.examshorts.android.core.model.FeedFilters
 import com.examshorts.android.feature.feed.domain.model.Question
 import com.examshorts.android.feature.feed.domain.model.QuestionOption
 import com.examshorts.android.feature.feed.presentation.components.FeedPager
 import com.examshorts.android.feature.feed.presentation.components.FeedTopBar
 import com.examshorts.android.feature.feed.presentation.components.hints.SwipeHint
-import com.examshorts.android.core.designsystem.components.states.EmptyState
-import com.examshorts.android.core.designsystem.components.states.LoadingState
+import com.examshorts.android.core.ui.components.states.EmptyState
+import com.examshorts.android.core.ui.components.states.LoadingState
 import kotlinx.coroutines.flow.flowOf
 
 

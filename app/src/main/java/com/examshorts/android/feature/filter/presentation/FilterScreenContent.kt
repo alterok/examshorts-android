@@ -37,11 +37,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.examshorts.android.core.designsystem.theme.ExamShortsTheme
-import com.examshorts.android.core.designsystem.theme.LocalGlowColors
-import com.examshorts.android.core.designsystem.theme.TextPrimary
-import com.examshorts.android.shared.domain.models.FeedFilters
-import com.examshorts.android.core.designsystem.components.states.EmptyState
+import com.examshorts.android.core.ui.theme.ExamShortsTheme
+import com.examshorts.android.core.ui.theme.LocalGlowColors
+import com.examshorts.android.core.ui.theme.TextPrimary
+import com.examshorts.android.core.model.FeedFilters
+import com.examshorts.android.core.ui.components.states.EmptyState
 import com.examshorts.android.feature.filter.presentation.components.FilterChipItem
 
 

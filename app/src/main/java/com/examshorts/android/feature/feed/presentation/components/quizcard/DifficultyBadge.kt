@@ -18,9 +18,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.examshorts.android.core.designsystem.theme.AccentAmber
-import com.examshorts.android.core.designsystem.theme.AccentMint
-import com.examshorts.android.core.designsystem.theme.AccentRed
+import com.examshorts.android.core.ui.theme.AccentAmber
+import com.examshorts.android.core.ui.theme.AccentMint
+import com.examshorts.android.core.ui.theme.AccentRed
 import com.examshorts.android.feature.feed.domain.model.Difficulty
 
 internal data class DifficultyUi(

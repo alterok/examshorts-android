@@ -15,7 +15,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.paging.compose.LazyPagingItems
-import com.examshorts.android.shared.domain.models.FeedFilters
+import com.examshorts.android.core.model.FeedFilters
 import com.examshorts.android.feature.feed.domain.model.Question
 import com.examshorts.android.feature.feed.domain.model.QuestionOption
 import com.examshorts.android.feature.feed.presentation.components.quizcard.FeedQuizCard

@@ -33,11 +33,11 @@ import androidx.compose.ui.tooling.preview.AndroidUiModes.UI_MODE_NIGHT_YES
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.examshorts.android.core.designsystem.theme.AccentMint
-import com.examshorts.android.core.designsystem.theme.AccentRed
-import com.examshorts.android.core.designsystem.theme.ExamShortsTheme
-import com.examshorts.android.core.designsystem.theme.TextMuted
-import com.examshorts.android.core.designsystem.theme.TextPrimary
+import com.examshorts.android.core.ui.theme.AccentMint
+import com.examshorts.android.core.ui.theme.AccentRed
+import com.examshorts.android.core.ui.theme.ExamShortsTheme
+import com.examshorts.android.core.ui.theme.TextMuted
+import com.examshorts.android.core.ui.theme.TextPrimary
 
 
 internal enum class OptionState { Default, Selected, Correct, Wrong, Dimmed }

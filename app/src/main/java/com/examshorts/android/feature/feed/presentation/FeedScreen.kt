@@ -19,10 +19,7 @@ internal fun FeedScreen(
         pagingItems = pagingItems,
         onOpenFilters = onOpenFilters,
         onRefresh = { pagingItems.refresh() },
-        onDismissError = viewModel::clearError,
-        onOptionSelected = viewModel::onOptionSelected
+        onDismissError = { viewModel.onEvent(FeedUiEvent.ClearError) },
+        onOptionSelected = { qId, opt -> viewModel.onEvent(FeedUiEvent.OptionSelected(qId, opt)) }
     )
 }
-
-
-

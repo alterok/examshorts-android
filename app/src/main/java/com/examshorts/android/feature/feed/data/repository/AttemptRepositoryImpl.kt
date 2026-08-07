@@ -4,7 +4,7 @@ import com.examshorts.android.feature.feed.data.local.dao.QuestionAttemptDao
 import com.examshorts.android.feature.feed.data.local.entity.QuestionAttemptEntity
 import com.examshorts.android.feature.feed.domain.model.QuestionAttempt
 import com.examshorts.android.feature.feed.domain.repository.AttemptRepository
-import jakarta.inject.Inject
+import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlin.collections.associate

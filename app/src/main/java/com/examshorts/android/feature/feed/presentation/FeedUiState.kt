@@ -1,6 +1,6 @@
 package com.examshorts.android.feature.feed.presentation
 
-import com.examshorts.android.shared.domain.models.FeedFilters
+import com.examshorts.android.core.model.FeedFilters
 
 internal data class FeedUiState(
     val isLoading: Boolean = true,

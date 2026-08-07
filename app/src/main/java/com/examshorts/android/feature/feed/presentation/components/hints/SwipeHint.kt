@@ -27,7 +27,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.examshorts.android.core.designsystem.theme.TextMuted
+import com.examshorts.android.core.ui.theme.TextMuted
 
 
 @Composable

@@ -1,6 +1,6 @@
 package com.examshorts.android.feature.filter.di
 
-import com.examshorts.android.feature.filter.data.remote.api.ContentApi
+import com.examshorts.android.core.network.filter.ContentApi
 import com.examshorts.android.feature.filter.data.repository.CatalogRepositoryImpl
 import com.examshorts.android.feature.filter.data.repository.FilterRepositoryImpl
 import com.examshorts.android.feature.filter.domain.repository.CatalogRepository

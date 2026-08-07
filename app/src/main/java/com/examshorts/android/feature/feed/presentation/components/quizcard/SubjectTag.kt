@@ -7,9 +7,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.AndroidUiModes.UI_MODE_NIGHT_YES
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.examshorts.android.core.designsystem.theme.ExamShortsTheme
-import com.examshorts.android.core.designsystem.theme.shapes
-import com.examshorts.android.core.designsystem.components.FlairText
+import com.examshorts.android.core.ui.theme.ExamShortsTheme
+import com.examshorts.android.core.ui.theme.shapes
+import com.examshorts.android.core.ui.components.FlairText
 
 
 @Composable

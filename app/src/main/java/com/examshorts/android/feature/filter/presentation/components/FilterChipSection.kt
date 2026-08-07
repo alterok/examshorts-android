@@ -13,7 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.AndroidUiModes.UI_MODE_NIGHT_YES
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.examshorts.android.core.designsystem.theme.ExamShortsTheme
+import com.examshorts.android.core.ui.theme.ExamShortsTheme
 
 @Composable
 internal fun FilterChipSection(

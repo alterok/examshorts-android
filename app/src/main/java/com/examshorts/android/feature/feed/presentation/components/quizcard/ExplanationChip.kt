@@ -29,9 +29,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.examshorts.android.core.designsystem.theme.TextSecondary
-import com.examshorts.android.core.designsystem.components.shimmer
-import com.examshorts.android.core.utils.thenIf
+import com.examshorts.android.core.ui.theme.TextSecondary
+import com.examshorts.android.core.ui.components.shimmer
+import com.examshorts.android.core.common.thenIf
 
 
 @Composable

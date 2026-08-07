@@ -14,42 +14,65 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-internal class RemoteConfigViewModel @Inject constructor(private val getRemoteConfigUseCase: GetRemoteConfigUseCase) :
-    ViewModel() {
-
-    data class RemoteConfigUiState(
-        val isLoading: Boolean = true,
-        val data: RemoteConfig? = null,
-    )
+internal class RemoteConfigViewModel @Inject constructor(
+    private val getRemoteConfigUseCase: GetRemoteConfigUseCase
+) : ViewModel() {
 
     private val _uiState = MutableStateFlow(RemoteConfigUiState())
     val uiState = _uiState.asStateFlow()
 
-    private val _effects =
-        MutableSharedFlow<RemoteConfigEffect>(replay = 0, extraBufferCapacity = 1)
+    private val _effects = MutableSharedFlow<RemoteConfigEffect>(replay = 0, extraBufferCapacity = 1)
     val effects = _effects.asSharedFlow()
 
-    fun fetchRemoteConfig(versionCode: Int) {
+    fun onEvent(event: RemoteConfigUiEvent) {
+        when (event) {
+            is RemoteConfigUiEvent.Fetch -> fetchRemoteConfig(event.versionCode)
+        }
+    }
+
+    private fun fetchRemoteConfig(versionCode: Int) {
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true) }
+            reduce(RemoteConfigAction.SetLoading(true))
 
-            val data = getRemoteConfigUseCase(versionCode)
+            val result = getRemoteConfigUseCase(versionCode)
 
-            data.onSuccess { config, code ->
-                _uiState.update { it.copy(isLoading = false, data = config) }
-                if (shouldShowUpdate(config, versionCode))
+            result.onSuccess { config, _ ->
+                reduce(RemoteConfigAction.SetData(config))
+                reduce(RemoteConfigAction.SetLoading(false))
+                if (shouldShowUpdate(config, versionCode)) {
                     _effects.emit(RemoteConfigEffect.ShowUpdateDialog)
-            }.onFailure { e, d ->
-                _uiState.update { it.copy(isLoading = false) }
-                _effects.emit(RemoteConfigEffect.ShowError(e.getErrorMessage()))
+                }
+            }.onFailure { error, _ ->
+                reduce(RemoteConfigAction.SetLoading(false))
+                _effects.emit(RemoteConfigEffect.ShowError(error.getErrorMessage()))
             }
         }
     }
 
-    private fun shouldShowUpdate(
-        config: RemoteConfig,
-        versionCode: Int
-    ): Boolean {
+    private fun shouldShowUpdate(config: RemoteConfig, versionCode: Int): Boolean {
         return versionCode < config.appUpdateConfig.latestVersion
     }
+
+    private fun reduce(action: RemoteConfigAction) {
+        _uiState.update { currentState ->
+            when (action) {
+                is RemoteConfigAction.SetLoading -> currentState.copy(isLoading = action.isLoading)
+                is RemoteConfigAction.SetData -> currentState.copy(data = action.data)
+            }
+        }
+    }
+}
+
+internal data class RemoteConfigUiState(
+    val isLoading: Boolean = true,
+    val data: RemoteConfig? = null,
+)
+
+internal sealed interface RemoteConfigUiEvent {
+    data class Fetch(val versionCode: Int) : RemoteConfigUiEvent
+}
+
+private sealed interface RemoteConfigAction {
+    data class SetLoading(val isLoading: Boolean) : RemoteConfigAction
+    data class SetData(val data: RemoteConfig?) : RemoteConfigAction
 }

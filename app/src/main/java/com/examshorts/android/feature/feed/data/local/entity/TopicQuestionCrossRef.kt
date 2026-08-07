@@ -4,7 +4,7 @@ import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
-import com.examshorts.android.shared.data.local.database.entity.TopicEntity
+import com.examshorts.android.core.database.entity.TopicEntity
 
 @Entity(
     tableName = "topic_question",

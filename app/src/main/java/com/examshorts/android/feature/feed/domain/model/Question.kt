@@ -1,6 +1,6 @@
 package com.examshorts.android.feature.feed.domain.model
 
-import com.examshorts.android.shared.domain.models.Topic
+import com.examshorts.android.core.model.Topic
 
 enum class Difficulty { EASY, MEDIUM, HARD }
 
